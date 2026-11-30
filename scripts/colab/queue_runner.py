@@ -42,6 +42,7 @@ REMOTE_DATA = "/content/data"
 POLL_S = 300          # status poll interval
 CKPT_S = 600          # last.pt mirror interval (first mirror after POLL_S)
 MAX_ATTEMPTS = 3      # per job (a VM loss does not count as a failed attempt)
+STALE_S = 1500        # no status.json change for this long while 'running' => job is stuck
 PROVISION_GIVEUP_S = 3 * 3600
 
 
@@ -343,12 +344,15 @@ def run_job(st, job, session, gpus):
     save_state(st)
     code = JOB_CODE % {"runs": REMOTE_RUNS, "name": name, "data": REMOTE_DATA, "repo": REMOTE_REPO, "cmd": remote_cmd(job)}
     log(f"{name}: launching `{remote_cmd(job)}` on {st.get('vm')}")
+    time.sleep(8)  # back-to-back exec connections race: the CLI can lose the request and hang (seen 1 Dec)
     with open(run_local / "stdout.local.log", "a", encoding="utf-8") as out:
         proc = subprocess.Popen(["colab", "exec", "-s", session, "--timeout", "0"], stdin=subprocess.PIPE,
                                 stdout=out, stderr=subprocess.STDOUT, text=True)
         proc.stdin.write(code)
         proc.stdin.close()
         last_poll, last_ck = 0.0, time.time() - CKPT_S + POLL_S
+        launched, status_at_launch = time.time(), js.get("status", {}).get("updated")
+        started_ok = False
         while True:
             alive = proc.poll() is None
             if time.time() - last_poll > POLL_S or not alive:
@@ -361,6 +365,22 @@ def run_job(st, job, session, gpus):
                     save_state(st)
                 last_poll = time.time()
             if not alive:
+                break
+            if not started_ok and time.time() - launched > 90:
+                started_ok = "stdout.log" in colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120).stdout
+                if not started_ok and time.time() - launched > 180:
+                    log(f"{name}: job did not start within 3 min (exec request lost) - killing client and relaunching")
+                    proc.kill()
+                    js["launch_failures"] = js.get("launch_failures", 0) + 1
+                    js["state"] = "pending" if js["launch_failures"] < 8 else "failed"
+                    if js["launch_failures"] % 2 == 0:
+                        colab("restart-kernel", "-s", session, timeout=300)
+                    save_state(st)
+                    time.sleep(20)
+                    return
+            if time.time() - launched > STALE_S and js.get("status", {}).get("updated") == status_at_launch:
+                log(f"{name}: no status update {STALE_S // 60} min after launch - killing the exec client")
+                proc.kill()
                 break
             time.sleep(15)
 
@@ -375,7 +395,13 @@ def attach_wait(st, js, session, name):
     holds a websocket open until the job's cell finishes."""
     last_ck = time.time() - CKPT_S + POLL_S
     waiter = None
+    last_seen, last_change = None, time.time()
     while session_alive(session):
+        if time.time() - last_change > STALE_S:
+            log(f"{name}: no progress for {STALE_S // 60} min while attached - treating as stuck")
+            if waiter and waiter.poll() is None:
+                waiter.kill()
+            return
         if waiter is None or waiter.poll() is not None:
             waiter = subprocess.Popen(["colab", "exec", "-s", session, "--timeout", "0"], stdin=subprocess.PIPE,
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
@@ -388,6 +414,8 @@ def attach_wait(st, js, session, name):
         if s:
             js["status"] = s
             save_state(st)
+            if s.get("updated") != last_seen:
+                last_seen, last_change = s.get("updated"), time.time()
         if "EXIT" in colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120).stdout:
             return
         time.sleep(POLL_S)
@@ -399,10 +427,27 @@ def finish_job(st, js, session, name):
     got_exit = download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120)
     if not got_exit:
         if session_alive(session):
+            listing = colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120).stdout
+            if "stdout.log" not in listing:
+                # the exec request never reached the kernel (CLI 'Connection was lost' and hung)
+                log(f"{name}: job never started on the VM - restarting kernel and relaunching")
+                colab("restart-kernel", "-s", session, timeout=300)
+                js["state"] = "pending"
+                save_state(st)
+                return
             # exec connection dropped but the job may still be running on the VM: wait for EXIT
             log(f"{name}: exec stream ended without EXIT; VM alive - waiting for the job to finish")
             attach_wait(st, js, session, name)
             got_exit = download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120)
+            if not got_exit and session_alive(session):
+                log(f"{name}: restarting kernel; job will resume from the VM's last.pt")
+                colab("restart-kernel", "-s", session, timeout=300)
+                js["state"] = "pending"
+                js["stuck_restarts"] = js.get("stuck_restarts", 0) + 1
+                if js["stuck_restarts"] >= 4:
+                    js["state"] = "failed"
+                save_state(st)
+                return
         if not got_exit:
             log(f"{name}: VM lost mid-run - will reprovision and resume from mirrored checkpoint")
             st["vm_ready"] = False

@@ -99,9 +99,10 @@
       "finished": "2026-12-01 02:42:56"
     },
     "c_synth_noaug": {
-      "state": "pending",
+      "state": "running",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5 --workers 6",
+      "started": "2026-12-01 02:48:02"
     },
     "pre_flatten": {
       "state": "pending",
@@ -146,7 +147,7 @@
     "low25_synth": {
       "state": "pending",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --workers 6"
     },
     "low10": {
       "state": "pending",
@@ -156,7 +157,7 @@
     "low10_synth": {
       "state": "pending",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --workers 6"
     },
     "synth_only": {
       "state": "pending",
@@ -193,6 +194,6 @@
     "pre_all"
   ],
   "vm_ready": true,
-  "updated": "2026-12-01 02:42:57",
+  "updated": "2026-12-01 03:13:01",
   "vm": "L4"
 }

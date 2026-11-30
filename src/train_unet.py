@@ -58,6 +58,8 @@ def parse_args(argv=None):
     ap.add_argument("--tol", type=int, default=2, help="pixel tolerance for val F1")
     ap.add_argument("--val-every", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0, help="use only N train/val images (smoke tests)")
+    ap.add_argument("--synth-only", type=int, default=0, help="train ONLY on N procedural synthetic images (val stays real)")
+    ap.add_argument("--init", default="", help="initialise weights from <out>/<run>/best.pt (e.g. a synth-only run)")
     ap.add_argument("--train-frac", type=float, default=1.0, help="fraction of real training images (low-data experiments)")
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--predict-only", action="store_true", help="skip training, predict with best.pt")
@@ -138,6 +140,15 @@ def main(argv=None):
             k = max(8, int(round(args.train_frac * len(train_pairs))))
             train_pairs = sorted(random.Random(args.seed).sample(train_pairs, k))
             print(f"low-data: {k} of {len(list_pairs('crack500', 'train'))} real training images")
+        if args.synth_only:
+            from .datasets import pairs_in_dir
+            from .paths import DATA
+            from .synth_cracks import make_dataset
+
+            sdir = DATA / f"synth_{args.synth_only}"
+            make_dataset(args.synth_only, sdir, seed=args.seed)
+            train_pairs = pairs_in_dir(sdir)
+            print(f"synthetic-only training: {len(train_pairs)} procedural images from {sdir}")
         synth_fn = build_synth_fn() if args.synth_p > 0 else None
         train_ds = CrackDataset(train_pairs, train=True, crop=args.crop, pre=pre, aug=aug, synth_fn=synth_fn, synth_p=args.synth_p)
         val_ds = CrackDataset(val_pairs, train=False, pre=pre)
@@ -156,6 +167,10 @@ def main(argv=None):
 
         start_epoch, best, history = 0, -1.0, []
         ckpt_path = run / "last.pt"
+        if args.init and not ckpt_path.exists():
+            init = Path(args.out) / args.init / "best.pt"
+            model.load_state_dict(torch.load(init, map_location=device, weights_only=False)["model"])
+            print(f"initialised from {init}")
         if ckpt_path.exists():
             ck = torch.load(ckpt_path, map_location=device, weights_only=False)
             model.load_state_dict(ck["model"])

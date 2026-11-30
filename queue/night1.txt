@@ -18,6 +18,9 @@ low25            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.2
 low25_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5
 low10            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10
 low10_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5
+# synthetic -> real: train ONLY on 3000 procedural renders; then use it to warm-start the 10 % real run
+synth_only       src.train_unet --arch resnet34 --loss dice_bce --synth-only 3000
+low10_synthpre   src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --init synth_only
 # Preprocessing ablation on the (b) config; b_dicebce itself is the 'no preprocessing' reference (added 22:05)
 pre_flatten       src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0
 pre_median        src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0

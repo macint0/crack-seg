@@ -452,18 +452,29 @@ def paste_random_cracks(img: np.ndarray, mask: np.ndarray, rng: np.random.Genera
 
 
 # ============================================================================ CLI: dataset + gallery
-def make_dataset(n: int, out_dir, h: int = 360, w: int = 640, seed: int = 0):
-    from pathlib import Path
+def _make_one(args):
+    i, out, h, w, seed = args
+    img, m = synth_sample(h, w, seed=seed * 1_000_003 + i)
+    cv2.imwrite(str(out / "images" / f"synth_{i:05d}.png"), img)
+    cv2.imwrite(str(out / "masks" / f"synth_{i:05d}.png"), (m * 255).astype(np.uint8))
 
-    from tqdm import tqdm
+
+def make_dataset(n: int, out_dir, h: int = 360, w: int = 640, seed: int = 0, workers: int = 0):
+    """Write n procedural (image, mask) pairs to out_dir/{images,masks}; parallel, skips existing files."""
+    import os
+    from multiprocessing import Pool
+    from pathlib import Path
 
     out = Path(out_dir)
     (out / "images").mkdir(parents=True, exist_ok=True)
     (out / "masks").mkdir(parents=True, exist_ok=True)
-    for i in tqdm(range(n), desc="synth"):
-        img, m = synth_sample(h, w, seed=seed * 1_000_003 + i)
-        cv2.imwrite(str(out / "images" / f"synth_{i:05d}.png"), img)
-        cv2.imwrite(str(out / "masks" / f"synth_{i:05d}.png"), (m * 255).astype(np.uint8))
+    todo = [(i, out, h, w, seed) for i in range(n) if not (out / "masks" / f"synth_{i:05d}.png").exists()]
+    if not todo:
+        return
+    with Pool(workers or os.cpu_count()) as pool:
+        for k, _ in enumerate(pool.imap_unordered(_make_one, todo, chunksize=8)):
+            if k % 500 == 0:
+                print(f"  synth {k}/{len(todo)}", flush=True)
 
 
 def gallery(out_dir=None, seed: int = 7):

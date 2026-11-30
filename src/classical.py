@@ -1,4 +1,4 @@
-"""Classical crack segmentation - no training. Inspired by Nishikawa et al. (2012), "Concrete crack
+﻿"""Classical crack segmentation - no training. Inspired by Nishikawa et al. (2012), "Concrete crack
 detection by multiple sequential image filtering": a fixed chain of filters, each removing one kind of
 nuisance, followed by a global threshold and shape-based clean-up.
 
@@ -185,9 +185,42 @@ def tune(n_val: int = 100, workers: int = 3, seed: int = 0):
     return best
 
 
+PRE_ABLATION = {
+    "none": "none",
+    "flatten": "flatten=median,denoise=none,clahe=0",
+    "flatten_closing": "flatten=closing,denoise=none,clahe=0",
+    "median": "flatten=none,denoise=median,clahe=0",
+    "bilateral": "flatten=none,denoise=bilateral,clahe=0",
+    "clahe": "flatten=none,denoise=none,clahe=1",
+    "all": "default",
+}
+
+
+def ablate_pre(enhance: str = "blackhat", datasets: str = "crack500/test,deepcrack/test,cfd/test", workers: int = 3):
+    """Each preprocessing stage on its own, on the val-tuned chain. Val F1 + full test evaluation."""
+    import random
+
+    best = json.loads((RESULTS / "runs" / "classical_tuning" / "best.json").read_text())[enhance]
+    keys = set(ClassicalConfig.__dataclass_fields__)
+    cfg = ClassicalConfig(**{k: (tuple(v) if isinstance(v, list) else v)
+                             for k, v in best.items() if k in keys})
+    val = random.Random(0).sample(list_pairs("crack500", "val"), 100)
+    rows = []
+    for tag, spec in PRE_ABLATION.items():
+        pre = parse_config(spec)
+        vf1 = _val_f1((asdict(cfg), pre.to_dict(), val))
+        name = f"classical_{enhance}_pre_{tag}"
+        run(name, cfg, pre, datasets.split(","), workers)
+        _report(name, datasets)
+        rows.append({"pre": tag, "spec": pre.name, "val_f1": vf1})
+        print(f"[ablation] {tag:16s} val F1 {vf1:.4f}", flush=True)
+    pd.DataFrame(rows).to_csv(RESULTS / "runs" / "classical_tuning" / f"pre_ablation_{enhance}.csv", index=False)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tune", action="store_true", help="grid-search on Crack500 val, then run the best configs")
+    ap.add_argument("--ablate-pre", action="store_true", help="toggle each preprocessing stage on the tuned chain")
     ap.add_argument("--name", default=None)
     ap.add_argument("--enhance", default="frangi", choices=["frangi", "blackhat"])
     ap.add_argument("--pre", default="default", help="preprocess spec (see preprocess.parse_config)")
@@ -197,6 +230,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-eval", action="store_true")
     args = ap.parse_args()
+    if args.ablate_pre:
+        ablate_pre(args.enhance, args.datasets, args.workers)
+        return
     if args.tune:
         best = tune(workers=args.workers)
         keys = set(ClassicalConfig.__dataclass_fields__)

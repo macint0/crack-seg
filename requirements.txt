@@ -1,0 +1,5 @@
+# Colab environment (torch / torchvision / numpy / opencv / matplotlib are preinstalled there).
+segmentation-models-pytorch>=0.3.4
+scikit-image>=0.23
+gdown>=5.2
+tqdm>=4.66

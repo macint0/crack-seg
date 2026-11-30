@@ -1,0 +1,17 @@
+# Local (Windows) environment: data prep, visualisation, classical pipeline,
+# synthetic cracks, metrics. CPU-only torch is enough for smoke tests.
+numpy>=1.26
+opencv-python-headless>=4.9
+scikit-image>=0.23
+scipy>=1.13
+matplotlib>=3.8
+pandas>=2.2
+tqdm>=4.66
+pillow>=10
+gdown>=5.2
+deap>=1.4
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+torchvision>=0.18
+segmentation-models-pytorch>=0.3.4
+tabulate>=0.9

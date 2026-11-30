@@ -1,0 +1,19 @@
+# data and weights never go into git
+data/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.zip
+
+# results: keep tables + figures, drop raw prediction dumps
+results/preds/
+
+# python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.claude/settings.local.json

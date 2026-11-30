@@ -79,7 +79,8 @@ def _worker_init(i):
 def amp_dtype():
     if not torch.cuda.is_available():
         return None
-    return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    # bf16 only where it is native (Ampere+: A100, L4, G4); T4 emulates it slowly -> fp16 + GradScaler
+    return torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
 
 
 @torch.no_grad()

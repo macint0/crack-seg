@@ -147,16 +147,18 @@ def random_walk_crack(h: int, w: int, rng: np.random.Generator, p: CrackParams, 
 
 
 def _midpoint_displace(a: np.ndarray, b: np.ndarray, rng, rough: float, levels: int = 5) -> np.ndarray:
-    pts = [a, b]
-    for lv in range(levels):
-        new = [pts[0]]
-        for p0, p1 in zip(pts[:-1], pts[1:]):
-            d = p1 - p0
-            nrm = np.array([-d[1], d[0]]) / (np.hypot(*d) + 1e-9)
-            mid = (p0 + p1) / 2 + nrm * rng.normal(0, rough * np.hypot(*d))
-            new += [mid, p1]
-        pts = new
-    return np.array(pts)
+    """Fractal polyline between a and b: each level inserts jittered midpoints (vectorised)."""
+    pts = np.stack([a, b]).astype(np.float64)
+    for _ in range(levels):
+        p0, p1 = pts[:-1], pts[1:]
+        d = p1 - p0
+        L = np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-9
+        nrm = np.stack([-d[:, 1], d[:, 0]], 1) / L
+        mid = (p0 + p1) / 2 + nrm * rng.normal(0, rough, (len(d), 1)) * L
+        out = np.empty((len(pts) + len(mid), 2))
+        out[0::2], out[1::2] = pts, mid
+        pts = out
+    return pts
 
 
 def voronoi_network(h: int, w: int, rng: np.random.Generator, p: CrackParams, base_width: float) -> list[Polyline]:
@@ -222,10 +224,11 @@ def depth_field(lines: list[Polyline], h: int, w: int, rng: np.random.Generator,
     dist, labels = cv2.distanceTransformWithLabels(center, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     ys, xs = np.nonzero(center == 0)              # raster order == label order (1-based)
     local_w = width_img[ys, xs][labels - 1]
-    jitter = 1.0 + roughness * fbm(H, W, rng, octaves=4, base=max(4, W // 40))
+    small = fbm(max(8, H // 4), max(8, W // 4), rng, octaves=3, base=max(4, W // 160))
+    jitter = 1.0 + roughness * cv2.resize(small, (W, H), interpolation=cv2.INTER_LINEAR)
     radius = np.maximum(local_w / 2.0 * jitter, 0.35 * ss)
     r = dist / radius
-    depth = np.where(r < 1, (1 - r) ** 0.7, 0).astype(np.float32)
+    depth = (np.clip(1 - r, 0, None) ** 0.7).astype(np.float32)
     return depth, radius.astype(np.float32)
 
 
@@ -267,8 +270,8 @@ def shade_and_composite(bg: np.ndarray, depth_ss: np.ndarray, radius_ss: np.ndar
     tint = 1 + (floor_tint - 1) * depth[..., None]
     out = img * mult[..., None] * tint
     # debris speckle on the crack floor
-    speck = (rng.random((h, w)) < 0.15) & (depth > 0.3)
-    out[speck] *= rng.uniform(0.7, 1.3)
+    floor = depth > 0.3
+    out[floor] *= np.where(rng.random(int(floor.sum())) < 0.15, rng.uniform(0.7, 1.3), 1.0)[:, None]
     # optics: blur only around the crack (background keeps its own sharpness) + matched sensor noise
     sigma = rng.uniform(*p.blur)
     blurred = cv2.GaussianBlur(out, (0, 0), sigma)
@@ -277,7 +280,8 @@ def shade_and_composite(bg: np.ndarray, depth_ss: np.ndarray, radius_ss: np.ndar
     near = cv2.dilate(cov, np.ones((5, 5), np.uint8))[..., None]
     out = near * blurred + (1 - near) * out
     noise_sigma = _noise_level(bg)
-    out += near * rng.normal(0, noise_sigma, out.shape).astype(np.float32)
+    nz = near[..., 0] > 0
+    out[nz] += rng.normal(0, noise_sigma, (int(nz.sum()), out.shape[2])).astype(np.float32)
     out = np.clip(out, 0, 255).astype(np.uint8)
     if bg.ndim == 2:
         out = out[..., 0]
@@ -353,12 +357,28 @@ def add_distractors(img: np.ndarray, rng: np.random.Generator, n: int = 1) -> np
 
 # ============================================================================ public API
 def render_cracks(bg: np.ndarray, rng: np.random.Generator, p: CrackParams = CrackParams(), n_cracks: int = 1) -> Rendered:
+    """Render n cracks onto bg. Work is done inside the cracks' bounding box only (fast online use)."""
     h, w = bg.shape[:2]
     lines = []
     for _ in range(n_cracks):
         lines += sample_geometry(h, w, rng, p)
-    depth_ss, radius_ss = depth_field(lines, h, w, rng, p.roughness)
-    return shade_and_composite(bg, depth_ss, radius_ss, rng, p)
+    if not lines:
+        return Rendered(bg.copy(), np.zeros((h, w), bool), np.zeros((h, w), np.float32), np.ones((h, w), np.float32))
+    allp = np.concatenate([pl.pts for pl in lines])
+    m = int(max(pl.width.max() for pl in lines)) + 8
+    x0, y0 = max(0, int(allp[:, 0].min()) - m), max(0, int(allp[:, 1].min()) - m)
+    x1, y1 = min(w, int(allp[:, 0].max()) + m + 1), min(h, int(allp[:, 1].max()) + m + 1)
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return Rendered(bg.copy(), np.zeros((h, w), bool), np.zeros((h, w), np.float32), np.ones((h, w), np.float32))
+    off = np.array([x0, y0], float)
+    local = [Polyline(pl.pts - off, pl.width) for pl in lines]
+    depth_ss, radius_ss = depth_field(local, y1 - y0, x1 - x0, rng, p.roughness)
+    r = shade_and_composite(bg[y0:y1, x0:x1], depth_ss, radius_ss, rng, p)
+    img, mask = bg.copy(), np.zeros((h, w), bool)
+    depth, shading = np.zeros((h, w), np.float32), np.ones((h, w), np.float32)
+    img[y0:y1, x0:x1], mask[y0:y1, x0:x1] = r.image, r.mask
+    depth[y0:y1, x0:x1], shading[y0:y1, x0:x1] = r.depth, cv2.resize(r.shading, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    return Rendered(img, mask, depth, shading)
 
 
 def synth_sample(h: int = 360, w: int = 640, seed: int | None = None, p: CrackParams = CrackParams(),

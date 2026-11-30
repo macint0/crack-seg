@@ -171,11 +171,24 @@ def ensure_vm(st, session, gpus):
     if st.get("vm_ready") and session_alive(session):
         return
     if session_alive(session):
+        # runner restarted while a VM is up: reuse it if it was bootstrapped (never kill running work)
+        if "src" in colab("ls", "-s", session, REMOTE_REPO, timeout=120).stdout:
+            log("reusing existing bootstrapped VM")
+            st["vm_ready"] = True
+            save_state(st)
+            return
         colab("stop", "-s", session, timeout=120)
     st["vm"] = provision(session, gpus)
     bootstrap(session)
     st["vm_ready"] = True
     save_state(st)
+
+
+def push_code(session):
+    """Re-upload the code before each job so fixes made during the night reach later jobs."""
+    tgz = code_tarball()
+    if colab("upload", "-s", session, str(tgz), "/content/_code.tgz", timeout=600).returncode == 0:
+        exec_py(session, "import subprocess; subprocess.run('tar xzf /content/_code.tgz -C %s', shell=True)" % REMOTE_REPO, timeout=300)
 
 
 # ------------------------------------------------------------------ jobs
@@ -253,9 +266,14 @@ def run_job(st, job, session, gpus):
     run_local.mkdir(parents=True, exist_ok=True)
     ensure_vm(st, session, gpus)
 
-    # resume: push the mirrored checkpoint if the VM doesn't have this run yet
     ck = REPO / "checkpoints" / name / "last.pt"
     probe = colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120)
+    if js["state"] == "running" and "stdout.log" in probe.stdout and "EXIT" not in probe.stdout:
+        log(f"{name}: still running on the VM - attaching")
+        attach_wait(st, js, session, name)
+        return finish_job(st, js, session, name)
+    push_code(session)
+    # resume: push the mirrored checkpoint if the VM doesn't have this run yet
     if ck.exists() and "last.pt" not in probe.stdout:
         exec_py(session, f"import os; os.makedirs('{REMOTE_RUNS}/{name}', exist_ok=True)", timeout=120)
         log(f"{name}: uploading mirrored last.pt to resume")
@@ -286,21 +304,35 @@ def run_job(st, job, session, gpus):
                 break
             time.sleep(15)
 
+    return finish_job(st, js, session, name)
+
+
+def attach_wait(st, js, session, name):
+    """Poll a job that runs on the VM without a live exec stream until its EXIT file appears."""
+    last_ck = time.time()
+    while session_alive(session):
+        with_ck = time.time() - last_ck > CKPT_S
+        s = mirror(session, name, with_ck)
+        if with_ck:
+            last_ck = time.time()
+        if s:
+            js["status"] = s
+            save_state(st)
+        if "EXIT" in colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120).stdout:
+            return
+        time.sleep(POLL_S)
+
+
+def finish_job(st, js, session, name):
+    run_local = REPO / "results" / "runs" / name
     exit_file = run_local / "EXIT"
     got_exit = download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120)
     if not got_exit:
         if session_alive(session):
             # exec connection dropped but the job may still be running on the VM: wait for EXIT
             log(f"{name}: exec stream ended without EXIT; VM alive - waiting for the job to finish")
-            while session_alive(session):
-                s = mirror(session, name, with_ckpt=time.time() % CKPT_S < POLL_S)
-                if s:
-                    js["status"] = s
-                    save_state(st)
-                if download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120):
-                    got_exit = True
-                    break
-                time.sleep(POLL_S)
+            attach_wait(st, js, session, name)
+            got_exit = download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120)
         if not got_exit:
             log(f"{name}: VM lost mid-run - will reprovision and resume from mirrored checkpoint")
             st["vm_ready"] = False
@@ -331,6 +363,14 @@ def run_job(st, job, session, gpus):
     save_state(st)
 
 
+def _merge(st, jobs):
+    for j in jobs:
+        st["jobs"].setdefault(j["name"], {"state": "pending", "attempts": 0})
+        st["jobs"][j["name"]]["cmd"] = j["cmd"]
+    st["order"] = [j["name"] for j in jobs]
+    return st
+
+
 def main():
     global STATUS_DIR, STATE, QUEUE_NAME
     ap = argparse.ArgumentParser()
@@ -358,6 +398,8 @@ def main():
     log(f"queue {QUEUE_NAME}: {len(jobs)} jobs, gpus={gpus}")
     try:
         while True:
+            jobs = load_queue(qfile)          # re-read: jobs appended during the night are picked up
+            st = _merge(st, jobs)
             todo = [j for j in jobs if st["jobs"][j["name"]]["state"] in ("pending", "running")]
             if not todo:
                 break

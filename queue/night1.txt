@@ -7,3 +7,6 @@ b_dicebce         src.train_unet --arch resnet34 --loss dice_bce
 ctrl_r34_random   src.train_unet --arch resnet34_rand --loss bce
 b_focaldice       src.train_unet --arch resnet34 --loss focal_dice
 ctrl_noaug        src.train_unet --arch resnet34 --loss dice_bce --aug none
+# (c) synthetic cracks pasted online onto real training images (added 21:30, picked up automatically)
+c_synth           src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5
+c_synth_noaug     src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5

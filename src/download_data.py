@@ -20,6 +20,7 @@ so crops of the same photo never land on both sides.
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import re
 import shutil
@@ -33,7 +34,9 @@ import cv2
 import numpy as np
 from tqdm import tqdm
 
-from .paths import DATA, RAW
+from .paths import DATA, RAW, REPO
+
+SPLIT_FILE = REPO / "splits" / "crack500.json"
 
 CRACK500_DRIVE_ID = "13_vDYl54Mrd34dddX9w4ppAEiuWv4MlD"
 CRACK500_ZIP = RAW / "pavement_crack_datasets.zip"
@@ -164,26 +167,39 @@ def organise_crack500(extracted: Path) -> None:
         train += _pairs_in(roots["val"])
     test = _pairs_in(roots["test"])
 
-    groups = defaultdict(list)
-    for pair in train:
-        groups[_source_photo(pair[0].stem)].append(pair)
-    keys = sorted(groups)
-    random.Random(SEED).shuffle(keys)
-    n_val_target = int(VAL_FRACTION * len(train))
-    val_keys, n = set(), 0
-    for k in keys:
-        if n >= n_val_target:
-            break
-        val_keys.add(k)
-        n += len(groups[k])
+    if SPLIT_FILE.exists():
+        # Reproduce the committed split exactly (same files on every machine).
+        saved = json.loads(SPLIT_FILE.read_text())
+        by_stem = {p[0].stem: p for p in train + test}
+        missing = [s for ids in saved.values() for s in ids if s not in by_stem]
+        if missing:
+            sys.exit(f"{len(missing)} ids in {SPLIT_FILE} not found in archive, e.g. {missing[:3]}")
+        splits = {k: [by_stem[s] for s in ids] for k, ids in saved.items()}
+        print(f"  using saved split {SPLIT_FILE.name}")
+    else:
+        groups = defaultdict(list)
+        for pair in train:
+            groups[_source_photo(pair[0].stem)].append(pair)
+        keys = sorted(groups)
+        random.Random(SEED).shuffle(keys)
+        n_val_target = int(VAL_FRACTION * len(train))
+        val_keys, n = set(), 0
+        for k in keys:
+            if n >= n_val_target:
+                break
+            val_keys.add(k)
+            n += len(groups[k])
+        splits = {
+            "train": [p for k in keys if k not in val_keys for p in groups[k]],
+            "val": [p for k in keys if k in val_keys for p in groups[k]],
+            "test": test,
+        }
+        SPLIT_FILE.parent.mkdir(exist_ok=True)
+        SPLIT_FILE.write_text(json.dumps({k: sorted(p[0].stem for p in v) for k, v in splits.items()}, indent=0))
+        print(f"  wrote {SPLIT_FILE}")
 
     out = DATA / "crack500"
     _reset(out)
-    splits = {
-        "train": [p for k in keys if k not in val_keys for p in groups[k]],
-        "val": [p for k in keys if k in val_keys for p in groups[k]],
-        "test": test,
-    }
     for split, pairs in splits.items():
         for img, mask in tqdm(pairs, desc=f"crack500/{split}", leave=False):
             _write_pair(img, _read_mask(mask), out / split, img.stem)

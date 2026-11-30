@@ -1,0 +1,9 @@
+# Night 1 (Nov 30): baseline + adjustments (a), (b) and controls. Runs top to bottom on one Colab VM.
+# Unfinished jobs carry over when the runner is restarted with the same file.
+# name            module + args (runner appends --name <name> --out /content/runs)
+baseline          src.train_unet --arch unet --loss bce
+a_resnet34        src.train_unet --arch resnet34 --loss bce
+b_dicebce         src.train_unet --arch resnet34 --loss dice_bce
+ctrl_r34_random   src.train_unet --arch resnet34_rand --loss bce
+b_focaldice       src.train_unet --arch resnet34 --loss focal_dice
+ctrl_noaug        src.train_unet --arch resnet34 --loss dice_bce --aug none

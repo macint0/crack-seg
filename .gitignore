@@ -17,3 +17,12 @@ __pycache__/
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# per-image prediction masks / prob maps are regenerated from runs; tables + figures are committed
+results/probs/
+results/*/crack500/
+results/*/deepcrack/
+results/*/cfd/
+results/status/*.log
+results/runs/*/stdout.local.log
+results/runs/*/EXIT

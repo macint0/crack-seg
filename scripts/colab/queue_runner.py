@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Unattended Colab job queue, driven from WSL through the Colab CLI (stdlib only).
+
+    python3 scripts/colab/queue_runner.py queue/night1.txt            # run / resume a queue
+    python3 scripts/colab/queue_runner.py queue/night1.txt --dry-run  # show the plan
+
+Queue file: one job per line, `<run_name>  <python module + args>`, '#' comments allowed, e.g.
+    baseline   src.train_unet --arch unet --loss bce
+
+How it survives a night alone
+-----------------------------
+* GPU assignment retries with back-off, cheapest GPU first (T4 -> L4 -> G4 by default).
+* Each job runs inside one blocking `colab exec` (kernel busy = session kept alive; no background
+  execution needed). Output is streamed and teed to results/runs/<run>/stdout.log locally.
+* Every POLL_S the runner downloads the job's status.json, and every CKPT_S its last.pt, into
+  checkpoints/<run>/. If the VM dies, a new VM is provisioned, the code + data are bootstrapped,
+  last.pt is uploaded and the job resumes where the mirror left it (<= CKPT_S of work lost).
+* A finished job's outputs.tgz (config, history, metrics, binary masks, prob maps) is unpacked to
+  results/runs/<run>/, results/<run>/<dataset>/ and results/probs/<run>/<dataset>/.
+* State lives in results/status/queue_<queue>.json + .md, so rerunning the command continues the queue.
+  The VM is stopped when the queue is empty, so no compute units are burned idle.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tarfile
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+REMOTE_REPO = "/content/crack-seg"
+REMOTE_RUNS = "/content/runs"
+REMOTE_DATA = "/content/data"
+POLL_S = 300          # status poll interval
+CKPT_S = 900          # last.pt mirror interval
+MAX_ATTEMPTS = 3      # per job (a VM loss does not count as a failed attempt)
+PROVISION_GIVEUP_S = 3 * 3600
+
+
+def now():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def log(msg):
+    line = f"[{now()}] {msg}"
+    print(line, flush=True)
+    with open(STATUS_DIR / f"queue_{QUEUE_NAME}.log", "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def colab(*args, timeout=600, input=None, check=False):
+    """Run a colab CLI command; returns CompletedProcess (stdout+stderr merged, keyring noise removed)."""
+    try:
+        p = subprocess.run(["colab", *args], input=input, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "timeout", "")
+    out = "\n".join(l for l in (p.stdout + p.stderr).splitlines() if "keyring" not in l.lower())
+    p = subprocess.CompletedProcess(args, p.returncode, out, "")
+    if check and p.returncode != 0:
+        raise RuntimeError(f"colab {' '.join(args)} failed:\n{out[-2000:]}")
+    return p
+
+
+def exec_py(session, code, timeout=900):
+    return colab("exec", "-s", session, "--timeout", "0", input=code, timeout=timeout)
+
+
+# ------------------------------------------------------------------ state
+def load_queue(qfile: Path):
+    jobs = []
+    for raw in qfile.read_text().splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        name, cmd = line.split(None, 1)
+        jobs.append({"name": name, "cmd": cmd})
+    return jobs
+
+
+def load_state(jobs):
+    st = json.loads(STATE.read_text()) if STATE.exists() else {"jobs": {}}
+    for j in jobs:
+        st["jobs"].setdefault(j["name"], {"state": "pending", "attempts": 0})
+        st["jobs"][j["name"]]["cmd"] = j["cmd"]
+    st["order"] = [j["name"] for j in jobs]
+    return st
+
+
+def save_state(st):
+    st["updated"] = now()
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=2))
+    tmp.replace(STATE)
+    lines = [f"# Colab queue `{QUEUE_NAME}`  (updated {st['updated']})", "",
+             f"VM: {st.get('vm', '-')}", "",
+             "| job | state | attempts | progress | best val ODS | started | finished |", "|---|---|---|---|---|---|---|"]
+    for name in st["order"]:
+        j = st["jobs"][name]
+        s = j.get("status", {})
+        prog = f"{s.get('epoch', -1) + 1}/{s.get('epochs', '?')}" if "epoch" in s else "-"
+        best = f"{s['best']:.4f}" if isinstance(s.get("best"), (int, float)) and s.get("best", -1) >= 0 else "-"
+        lines.append(f"| {name} | {j['state']} | {j['attempts']} | {prog} | {best} | {j.get('started', '-')} | {j.get('finished', '-')} |")
+    nxt = [n for n in st["order"] if st["jobs"][n]["state"] in ("pending", "running")]
+    lines += ["", f"Next up: {', '.join(nxt) if nxt else 'nothing - queue finished'}"]
+    (STATUS_DIR / f"queue_{QUEUE_NAME}.md").write_text("\n".join(lines) + "\n")
+
+
+# ------------------------------------------------------------------ VM lifecycle
+def session_alive(session):
+    p = colab("sessions", timeout=120)
+    return p.returncode == 0 and any(l.strip().startswith(f"[{session}]") for l in p.stdout.splitlines())
+
+
+def provision(session, gpus):
+    t0, wait = time.time(), 60
+    while time.time() - t0 < PROVISION_GIVEUP_S:
+        for g in gpus:
+            p = colab("new", "-s", session, "--gpu", g, timeout=400)
+            if "READY" in p.stdout or session_alive(session):
+                log(f"provisioned {g} VM as '{session}'")
+                return g
+            log(f"  {g} unavailable ({p.stdout.strip().splitlines()[-1][:120] if p.stdout.strip() else p.returncode})")
+        log(f"  no GPU free, retrying in {wait}s")
+        time.sleep(wait)
+        wait = min(wait * 2, 900)
+    raise RuntimeError("could not get a GPU for 3 hours")
+
+
+def code_tarball() -> Path:
+    out = REPO / "checkpoints" / "_code.tgz"
+    out.parent.mkdir(exist_ok=True)
+    with tarfile.open(out, "w:gz") as t:
+        for item in ("src", "scripts", "splits", "requirements.txt"):
+            t.add(REPO / item, arcname=item, filter=lambda ti: None if "__pycache__" in ti.name else ti)
+    return out
+
+
+BOOTSTRAP = r'''
+import subprocess, sys, os
+def sh(c):
+    r = subprocess.run(c, shell=True, capture_output=True, text=True)
+    print(r.stdout[-3000:], r.stderr[-3000:], flush=True)
+    if r.returncode: raise SystemExit(f"FAILED: {c}")
+sh("mkdir -p %(repo)s %(runs)s && tar xzf /content/_code.tgz -C %(repo)s")
+sh("pip install -q -r %(repo)s/requirements.txt")
+if not os.path.exists("%(data)s/crack500/test/images"):
+    sh("cd %(repo)s && CRACKSEG_DATA=%(data)s python -m src.download_data")
+sh("nvidia-smi --query-gpu=name,memory.total --format=csv,noheader")
+print("BOOTSTRAP_OK", flush=True)
+''' % {"repo": REMOTE_REPO, "runs": REMOTE_RUNS, "data": REMOTE_DATA}
+
+
+def bootstrap(session):
+    tgz = code_tarball()
+    colab("upload", "-s", session, str(tgz), "/content/_code.tgz", timeout=600, check=True)
+    p = exec_py(session, BOOTSTRAP, timeout=3600)
+    if "BOOTSTRAP_OK" not in p.stdout:
+        raise RuntimeError("bootstrap failed:\n" + p.stdout[-3000:])
+    log("bootstrap ok: " + p.stdout.strip().splitlines()[-2][:100])
+
+
+def ensure_vm(st, session, gpus):
+    if st.get("vm_ready") and session_alive(session):
+        return
+    if session_alive(session):
+        colab("stop", "-s", session, timeout=120)
+    st["vm"] = provision(session, gpus)
+    bootstrap(session)
+    st["vm_ready"] = True
+    save_state(st)
+
+
+# ------------------------------------------------------------------ jobs
+JOB_CODE = r'''
+import subprocess, sys, os
+run = "%(runs)s/%(name)s"
+os.makedirs(run, exist_ok=True)
+for f in ("EXIT",):
+    p = os.path.join(run, f)
+    if os.path.exists(p): os.remove(p)
+env = dict(os.environ, CRACKSEG_DATA="%(data)s", PYTHONUNBUFFERED="1")
+cmd = %(cmd)r
+print("RUN:", cmd, flush=True)
+with open(os.path.join(run, "stdout.log"), "a") as log:
+    proc = subprocess.Popen(cmd, shell=True, cwd="%(repo)s", env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in proc.stdout:
+        log.write(line); log.flush(); print(line, end="", flush=True)
+    rc = proc.wait()
+open(os.path.join(run, "EXIT"), "w").write(str(rc))
+print("JOB_EXIT", rc, flush=True)
+'''
+
+
+def remote_cmd(job):
+    mod, *rest = shlex.split(job["cmd"])
+    return " ".join(["python", "-m", mod, "--name", job["name"], "--out", REMOTE_RUNS, *map(shlex.quote, rest)])
+
+
+def download(session, remote, local: Path, timeout=1800):
+    local.parent.mkdir(parents=True, exist_ok=True)
+    tmp = local.with_name(local.name + ".part")
+    p = colab("download", "-s", session, remote, str(tmp), timeout=timeout)
+    if p.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
+        tmp.replace(local)
+        return True
+    if tmp.exists():
+        tmp.unlink()
+    return False
+
+
+def mirror(session, name, with_ckpt):
+    run_local = REPO / "results" / "runs" / name
+    ok = download(session, f"{REMOTE_RUNS}/{name}/status.json", run_local / "status.json", timeout=120)
+    if with_ckpt:
+        download(session, f"{REMOTE_RUNS}/{name}/last.pt", REPO / "checkpoints" / name / "last.pt")
+    if ok:
+        try:
+            return json.loads((run_local / "status.json").read_text())
+        except Exception:
+            return None
+    return None
+
+
+def unpack_outputs(name):
+    tgz = REPO / "checkpoints" / name / "outputs.tgz"
+    run_local = REPO / "results" / "runs" / name
+    tmp = REPO / "checkpoints" / name / "_unpack"
+    shutil.rmtree(tmp, ignore_errors=True)
+    with tarfile.open(tgz) as t:
+        t.extractall(tmp)
+    for f in ("config.json", "history.csv", "metrics.json"):
+        if (tmp / f).exists():
+            shutil.copy2(tmp / f, run_local / f)
+    for kind, dest in (("preds", REPO / "results" / name), ("probs", REPO / "results" / "probs" / name)):
+        if (tmp / kind).exists():
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.copytree(tmp / kind, dest)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_job(st, job, session, gpus):
+    name = job["name"]
+    js = st["jobs"][name]
+    run_local = REPO / "results" / "runs" / name
+    run_local.mkdir(parents=True, exist_ok=True)
+    ensure_vm(st, session, gpus)
+
+    # resume: push the mirrored checkpoint if the VM doesn't have this run yet
+    ck = REPO / "checkpoints" / name / "last.pt"
+    probe = colab("ls", "-s", session, f"{REMOTE_RUNS}/{name}", timeout=120)
+    if ck.exists() and "last.pt" not in probe.stdout:
+        exec_py(session, f"import os; os.makedirs('{REMOTE_RUNS}/{name}', exist_ok=True)", timeout=120)
+        log(f"{name}: uploading mirrored last.pt to resume")
+        colab("upload", "-s", session, str(ck), f"{REMOTE_RUNS}/{name}/last.pt", timeout=1800)
+
+    js.update(state="running", started=js.get("started", now()))
+    save_state(st)
+    code = JOB_CODE % {"runs": REMOTE_RUNS, "name": name, "data": REMOTE_DATA, "repo": REMOTE_REPO, "cmd": remote_cmd(job)}
+    log(f"{name}: launching `{remote_cmd(job)}` on {st.get('vm')}")
+    with open(run_local / "stdout.local.log", "a", encoding="utf-8") as out:
+        proc = subprocess.Popen(["colab", "exec", "-s", session, "--timeout", "0"], stdin=subprocess.PIPE,
+                                stdout=out, stderr=subprocess.STDOUT, text=True)
+        proc.stdin.write(code)
+        proc.stdin.close()
+        last_poll, last_ck = 0.0, time.time()
+        while True:
+            alive = proc.poll() is None
+            if time.time() - last_poll > POLL_S or not alive:
+                with_ck = time.time() - last_ck > CKPT_S
+                s = mirror(session, name, with_ck)
+                if with_ck:
+                    last_ck = time.time()
+                if s:
+                    js["status"] = s
+                    save_state(st)
+                last_poll = time.time()
+            if not alive:
+                break
+            time.sleep(15)
+
+    exit_file = run_local / "EXIT"
+    got_exit = download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120)
+    if not got_exit:
+        if session_alive(session):
+            # exec connection dropped but the job may still be running on the VM: wait for EXIT
+            log(f"{name}: exec stream ended without EXIT; VM alive - waiting for the job to finish")
+            while session_alive(session):
+                s = mirror(session, name, with_ckpt=time.time() % CKPT_S < POLL_S)
+                if s:
+                    js["status"] = s
+                    save_state(st)
+                if download(session, f"{REMOTE_RUNS}/{name}/EXIT", exit_file, timeout=120):
+                    got_exit = True
+                    break
+                time.sleep(POLL_S)
+        if not got_exit:
+            log(f"{name}: VM lost mid-run - will reprovision and resume from mirrored checkpoint")
+            st["vm_ready"] = False
+            js["vm_losses"] = js.get("vm_losses", 0) + 1
+            js["state"] = "pending" if js["vm_losses"] < 6 else "failed"
+            save_state(st)
+            return
+    rc = exit_file.read_text().strip()
+    download(session, f"{REMOTE_RUNS}/{name}/stdout.log", run_local / "stdout.log", timeout=300)
+    if rc == "0":
+        for f in ("outputs.tgz", "best.pt", "last.pt"):
+            download(session, f"{REMOTE_RUNS}/{name}/{f}", REPO / "checkpoints" / name / f)
+        try:
+            unpack_outputs(name)
+            js.update(state="done", finished=now())
+            js["status"] = mirror(session, name, False) or js.get("status", {})
+            log(f"{name}: done  best val ODS {js['status'].get('best', float('nan')):.4f}")
+        except Exception as e:  # outputs missing/corrupt -> rerun prediction stage only
+            js["attempts"] += 1
+            js["state"] = "pending" if js["attempts"] < MAX_ATTEMPTS else "failed"
+            log(f"{name}: could not unpack outputs ({e})")
+    else:
+        js["attempts"] += 1
+        js["state"] = "pending" if js["attempts"] < MAX_ATTEMPTS else "failed"
+        tail = (run_local / "stdout.log").read_text(errors="replace")[-1500:] if (run_local / "stdout.log").exists() else ""
+        js["last_error"] = tail[-600:]
+        log(f"{name}: exit {rc} (attempt {js['attempts']}/{MAX_ATTEMPTS})\n{tail}")
+    save_state(st)
+
+
+def main():
+    global STATUS_DIR, STATE, QUEUE_NAME
+    ap = argparse.ArgumentParser()
+    ap.add_argument("queue")
+    ap.add_argument("--session", default="crackq")
+    ap.add_argument("--gpus", default="T4,L4,G4")
+    ap.add_argument("--keep", action="store_true", help="don't stop the VM at the end")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    qfile = Path(args.queue).resolve()
+    QUEUE_NAME = qfile.stem
+    STATUS_DIR = REPO / "results" / "status"
+    STATUS_DIR.mkdir(parents=True, exist_ok=True)
+    STATE = STATUS_DIR / f"queue_{QUEUE_NAME}.json"
+
+    jobs = load_queue(qfile)
+    st = load_state(jobs)
+    st["vm_ready"] = False  # always re-check the VM on (re)start
+    save_state(st)
+    if args.dry_run:
+        for j in jobs:
+            print(f"{st['jobs'][j['name']]['state']:8s} {j['name']:22s} {remote_cmd(j)}")
+        return
+    gpus = args.gpus.split(",")
+    log(f"queue {QUEUE_NAME}: {len(jobs)} jobs, gpus={gpus}")
+    try:
+        while True:
+            todo = [j for j in jobs if st["jobs"][j["name"]]["state"] in ("pending", "running")]
+            if not todo:
+                break
+            try:
+                run_job(st, todo[0], args.session, gpus)
+            except Exception as e:
+                log(f"runner error: {e!r}; resetting VM and retrying in 60s")
+                st["vm_ready"] = False
+                save_state(st)
+                time.sleep(60)
+    finally:
+        if not args.keep and session_alive(args.session):
+            colab("stop", "-s", args.session, timeout=120)
+            log("VM stopped")
+        save_state(st)
+    done = [n for n in st["order"] if st["jobs"][n]["state"] == "done"]
+    failed = [n for n in st["order"] if st["jobs"][n]["state"] == "failed"]
+    log(f"queue finished: {len(done)} done, {len(failed)} failed {failed}")
+
+
+if __name__ == "__main__":
+    main()

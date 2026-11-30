@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 
 from .paths import DATA
+from .augment import DEFAULT_AUG, AugConfig, augment, random_crop
 from .preprocess import NONE, PreprocessConfig, preprocess
 
 IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp")
@@ -47,43 +48,6 @@ def load_pair(img_path: Path, mask_path: Path) -> tuple[np.ndarray, np.ndarray]:
     return img, mask > 127
 
 
-# ---------------------------------------------------------------- augmentation
-def _random_crop(img, mask, size, crack_bias=0.7):
-    """Random crop; with prob `crack_bias` centre it on a crack pixel (cracks are rare)."""
-    h, w = mask.shape
-    ch, cw = size
-    if h < ch or w < cw:
-        ph, pw = max(0, ch - h), max(0, cw - w)
-        img = cv2.copyMakeBorder(img, 0, ph, 0, pw, cv2.BORDER_REFLECT_101)
-        mask = np.pad(mask, ((0, ph), (0, pw)))
-        h, w = mask.shape
-    ys, xs = np.nonzero(mask)
-    if len(ys) and random.random() < crack_bias:
-        i = random.randrange(len(ys))
-        y0 = int(np.clip(ys[i] - ch // 2, 0, h - ch))
-        x0 = int(np.clip(xs[i] - cw // 2, 0, w - cw))
-    else:
-        y0, x0 = random.randint(0, h - ch), random.randint(0, w - cw)
-    return img[y0:y0 + ch, x0:x0 + cw], mask[y0:y0 + ch, x0:x0 + cw]
-
-
-def augment(img: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Geometry (dihedral group - cracks have no preferred orientation) + photometric jitter."""
-    k = random.randint(0, 3)
-    img, mask = np.rot90(img, k), np.rot90(mask, k)
-    if random.random() < 0.5:
-        img, mask = img[:, ::-1], mask[:, ::-1]
-    img = np.ascontiguousarray(img)
-    mask = np.ascontiguousarray(mask)
-    if random.random() < 0.8:
-        alpha = random.uniform(0.75, 1.25)     # contrast
-        beta = random.uniform(-25, 25)         # brightness
-        img = cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
-    if random.random() < 0.2:
-        img = cv2.GaussianBlur(img, (3, 3), 0)
-    return img, mask
-
-
 # ---------------------------------------------------------------- torch dataset
 try:
     import torch
@@ -108,6 +72,7 @@ class CrackDataset(Dataset):
     train        : random crop + augmentation; otherwise full image padded to a multiple of 32
     crop         : training crop size
     pre          : PreprocessConfig applied before normalisation
+    aug          : AugConfig (standard augmentation, see augment.py)
     synth_fn     : optional callable(img, mask) -> (img, mask) applied with prob synth_p
                    (online synthetic-crack pasting, see synth_cracks.py)
     cache        : keep decoded images in RAM (Crack500 at 640x360 is ~1 GB for train)
@@ -119,6 +84,7 @@ class CrackDataset(Dataset):
         train: bool = False,
         crop: int = 320,
         pre: PreprocessConfig = NONE,
+        aug: AugConfig = DEFAULT_AUG,
         synth_fn: Optional[Callable] = None,
         synth_p: float = 0.0,
         cache: bool = True,
@@ -127,6 +93,7 @@ class CrackDataset(Dataset):
         self.train = train
         self.crop = (crop, crop)
         self.pre = pre
+        self.aug = aug
         self.synth_fn = synth_fn
         self.synth_p = synth_p
         self._cache = {} if cache else None
@@ -148,8 +115,8 @@ class CrackDataset(Dataset):
         if self.train:
             if self.synth_fn is not None and random.random() < self.synth_p:
                 img, mask = self.synth_fn(img.copy(), mask.copy())
-            img, mask = _random_crop(img, mask, self.crop)
-            img, mask = augment(img, mask)
+            img, mask = random_crop(img, mask, self.crop)
+            img, mask = augment(img, mask, self.aug)
             valid = np.ones(mask.shape, np.float32)
         else:
             h, w = mask.shape

@@ -26,3 +26,6 @@ results/*/cfd/
 results/status/*.log
 results/runs/*/stdout.local.log
 results/runs/*/EXIT
+*.pkl
+results/runs/*/stdout.log
+results/runs/classical_tuning_stdout.log

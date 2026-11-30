@@ -295,21 +295,65 @@ def _noise_level(img: np.ndarray) -> float:
 
 
 # ============================================================================ backgrounds + distractors
+def _illumination(g: np.ndarray, rng) -> np.ndarray:
+    h, w = g.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    ang = rng.uniform(0, 2 * math.pi)
+    grad = (xx / w - 0.5) * math.cos(ang) + (yy / h - 0.5) * math.sin(ang)
+    return g * (1 + rng.uniform(0, 0.35) * grad)
+
+
+def asphalt_texture(h: int, w: int, rng: np.random.Generator) -> np.ndarray:
+    """Asphalt: angular stones (random convex polygons, raised) in dark binder, Lambert-shaded."""
+    binder = rng.uniform(65, 105)
+    albedo = np.full((h, w), binder, np.float32) + 6 * fbm(h, w, rng, octaves=5, base=6)
+    height = np.zeros((h, w), np.float32)
+    density = rng.uniform(1.0, 1.6)
+    mean_r = rng.uniform(3, 8)
+    n = int(density * h * w / (math.pi * mean_r**2) * 1.3)
+    for _ in range(n):
+        cx, cy = rng.uniform(-10, w + 10), rng.uniform(-10, h + 10)
+        r = rng.gamma(3.0, mean_r / 3.0)
+        k = int(rng.integers(5, 9))
+        ang = np.sort(rng.uniform(0, 2 * math.pi, k))
+        rad = r * rng.uniform(0.6, 1.0, k)
+        pts = np.stack([cx + rad * np.cos(ang), cy + rad * np.sin(ang) * rng.uniform(0.6, 1)], 1).astype(np.int32)
+        tone = float(np.clip(rng.normal(binder + rng.uniform(25, 70), 22), 50, 220))
+        cv2.fillConvexPoly(albedo, pts, tone)
+        cv2.fillConvexPoly(height, pts, float(r * 0.35))
+    height = cv2.GaussianBlur(height, (0, 0), 1.2)
+    gx, gy = cv2.Sobel(height, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(height, cv2.CV_32F, 0, 1, ksize=3) / 8
+    az, el = rng.uniform(0, 2 * math.pi), rng.uniform(math.radians(30), math.radians(70))
+    L = (math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))
+    shade = np.clip((-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(gx**2 + gy**2 + 1), 0.5, None) / L[2]
+    shade = 1 + 0.6 * (shade - 1)
+    g = albedo * shade
+    g += rng.normal(0, rng.uniform(2, 6), g.shape)
+    g = np.clip(_illumination(g, rng), 0, 255)
+    tint = np.array([rng.uniform(0.95, 1.05), rng.uniform(0.97, 1.03), rng.uniform(0.95, 1.06)], np.float32)
+    return np.clip(g[..., None] * tint, 0, 255).astype(np.uint8)
+
+
+def background_texture(h: int, w: int, rng: np.random.Generator) -> np.ndarray:
+    return asphalt_texture(h, w, rng) if rng.random() < 0.5 else concrete_texture(h, w, rng)
+
+
 def concrete_texture(h: int, w: int, rng: np.random.Generator) -> np.ndarray:
-    """Procedural concrete / asphalt: fBm mottling + aggregate + pores + stains + illumination."""
+    """Procedural concrete: fBm mottling + fine sand grain + subtle aggregate + pores + stains + illumination."""
     base = rng.uniform(85, 185)
     g = np.full((h, w), base, np.float32)
     g += rng.uniform(5, 18) * fbm(h, w, rng, octaves=6, base=3)
-    # aggregate: many small blurred blobs of varying brightness (asphalt-like when dense)
+    g += rng.uniform(4, 10) * cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 0.7)  # sand
+    # aggregate: small blurred blobs, low contrast (concrete surface shows few exposed stones)
     agg = np.zeros((h, w), np.float32)
-    n_agg = int(h * w / rng.uniform(60, 400))
+    n_agg = int(h * w / rng.uniform(300, 1500))
     xs, ys = rng.uniform(0, w, n_agg), rng.uniform(0, h, n_agg)
-    rs = rng.gamma(2.0, rng.uniform(0.6, 1.8), n_agg)
-    vals = rng.normal(0, rng.uniform(10, 35), n_agg)
+    rs = rng.gamma(2.0, rng.uniform(0.6, 1.5), n_agg)
+    vals = rng.normal(0, rng.uniform(5, 15), n_agg)
     for x, y, r, v in zip(xs, ys, rs, vals):
         cv2.ellipse(agg, (int(x), int(y)), (max(1, int(r)), max(1, int(r * rng.uniform(0.5, 1)))),
                     rng.uniform(0, 180), 0, 360, float(v), -1)
-    g += cv2.GaussianBlur(agg, (0, 0), 0.8)
+    g += cv2.GaussianBlur(agg, (0, 0), 1.2)
     # pores: small dark holes
     for _ in range(int(h * w / rng.uniform(800, 4000))):
         cv2.circle(g, (int(rng.uniform(0, w)), int(rng.uniform(0, h))), int(rng.integers(1, 3)), base * 0.55, -1)
@@ -385,7 +429,7 @@ def synth_sample(h: int = 360, w: int = 640, seed: int | None = None, p: CrackPa
                  distractor_p: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
     """A fully procedural (image, mask) pair."""
     rng = np.random.default_rng(seed)
-    bg = concrete_texture(h, w, rng)
+    bg = background_texture(h, w, rng)
     if rng.random() < distractor_p:
         bg = add_distractors(bg, rng, int(rng.integers(1, 3)))
     r = render_cracks(bg, rng, p, n_cracks=int(rng.choice([1, 1, 1, 2, 3])))

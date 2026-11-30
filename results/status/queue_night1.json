@@ -7,10 +7,10 @@
       "started": "2026-11-30 21:08:35",
       "status": {
         "state": "training",
-        "updated": "2026-11-30 14:50:33",
-        "epoch": 6,
+        "updated": "2026-11-30 15:00:30",
+        "epoch": 21,
         "epochs": 60,
-        "best": 0.8132453992816756
+        "best": 0.8340859630012779
       }
     },
     "a_resnet34": {
@@ -60,6 +60,6 @@
     "c_synth_noaug"
   ],
   "vm_ready": true,
-  "updated": "2026-11-30 21:50:48",
+  "updated": "2026-11-30 22:02:05",
   "vm": "T4"
 }

@@ -1,10 +1,10 @@
-# Colab queue `night1`  (updated 2026-11-30 21:50:48)
+# Colab queue `night1`  (updated 2026-11-30 22:02:05)
 
 VM: T4
 
 | job | state | attempts | progress | best val ODS | started | finished |
 |---|---|---|---|---|---|---|
-| baseline | running | 0 | 7/60 | 0.8132 | 2026-11-30 21:08:35 | - |
+| baseline | running | 0 | 22/60 | 0.8341 | 2026-11-30 21:08:35 | - |
 | a_resnet34 | pending | 0 | - | - | - | - |
 | b_dicebce | pending | 0 | - | - | - | - |
 | ctrl_r34_random | pending | 0 | - | - | - | - |

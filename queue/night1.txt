@@ -10,6 +10,14 @@ ctrl_noaug        src.train_unet --arch resnet34 --loss dice_bce --aug none
 # (c) synthetic cracks pasted online onto real training images (added 21:30, picked up automatically)
 c_synth           src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5
 c_synth_noaug     src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5
+# SAM 3 zero-shot (weights uploaded from WSL ~/weights/sam3 once per VM) (added 22:20)
+sam3_crack        src.sam_zeroshot --weights /content/weights/sam3 --prompts crack
+sam3_ens          src.sam_zeroshot --weights /content/weights/sam3 --prompts crack "concrete crack" "pavement crack"
+# low-data regime: does synthetic data help more when real data is scarce? (25 % / 10 % of real train)
+low25            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25
+low25_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5
+low10            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10
+low10_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5
 # Preprocessing ablation on the (b) config; b_dicebce itself is the 'no preprocessing' reference (added 22:05)
 pre_flatten       src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0
 pre_median        src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0

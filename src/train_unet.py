@@ -58,6 +58,7 @@ def parse_args(argv=None):
     ap.add_argument("--tol", type=int, default=2, help="pixel tolerance for val F1")
     ap.add_argument("--val-every", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0, help="use only N train/val images (smoke tests)")
+    ap.add_argument("--train-frac", type=float, default=1.0, help="fraction of real training images (low-data experiments)")
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--predict-only", action="store_true", help="skip training, predict with best.pt")
     ap.add_argument("--predict-sets", default="crack500/test,deepcrack/test,cfd/test")
@@ -133,6 +134,10 @@ def main(argv=None):
         val_pairs = list_pairs("crack500", "val")
         if args.limit:
             train_pairs, val_pairs = train_pairs[: args.limit], val_pairs[: max(2, args.limit // 4)]
+        if args.train_frac < 1.0:
+            k = max(8, int(round(args.train_frac * len(train_pairs))))
+            train_pairs = sorted(random.Random(args.seed).sample(train_pairs, k))
+            print(f"low-data: {k} of {len(list_pairs('crack500', 'train'))} real training images")
         synth_fn = build_synth_fn() if args.synth_p > 0 else None
         train_ds = CrackDataset(train_pairs, train=True, crop=args.crop, pre=pre, aug=aug, synth_fn=synth_fn, synth_p=args.synth_p)
         val_ds = CrackDataset(val_pairs, train=False, pre=pre)

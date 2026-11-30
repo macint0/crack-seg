@@ -7,10 +7,10 @@
       "started": "2026-11-30 21:08:35",
       "status": {
         "state": "training",
-        "updated": "2026-11-30 15:00:30",
-        "epoch": 21,
+        "updated": "2026-11-30 15:09:53",
+        "epoch": 35,
         "epochs": 60,
-        "best": 0.8340859630012779
+        "best": 0.8468652177339286
       }
     },
     "a_resnet34": {
@@ -47,6 +47,31 @@
       "state": "pending",
       "attempts": 0,
       "cmd": "src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5"
+    },
+    "pre_flatten": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0"
+    },
+    "pre_median": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0"
+    },
+    "pre_bilateral": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0"
+    },
+    "pre_clahe": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1"
+    },
+    "pre_all": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre default"
     }
   },
   "order": [
@@ -57,9 +82,14 @@
     "b_focaldice",
     "ctrl_noaug",
     "c_synth",
-    "c_synth_noaug"
+    "c_synth_noaug",
+    "pre_flatten",
+    "pre_median",
+    "pre_bilateral",
+    "pre_clahe",
+    "pre_all"
   ],
   "vm_ready": true,
-  "updated": "2026-11-30 22:02:05",
+  "updated": "2026-11-30 22:10:28",
   "vm": "T4"
 }

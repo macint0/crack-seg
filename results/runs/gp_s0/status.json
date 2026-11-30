@@ -1,10 +1,10 @@
 {
  "state": "running",
- "gen": 81,
+ "gen": 89,
  "gens": 250,
- "best_train_fit": 0.666887442404901,
- "best_val_f1": 0.7013803067943809,
- "best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))",
- "eta_min": 83.7,
- "updated": "2026-11-30 22:05:55"
+ "best_train_fit": 0.6697924354877686,
+ "best_val_f1": 0.7046109450666204,
+ "best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))",
+ "eta_min": 80.6,
+ "updated": "2026-11-30 22:10:23"
 }

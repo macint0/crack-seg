@@ -736,5 +736,77 @@
 "avg_fit": 0.511510814149144,
 "sec": 31.159989595413208,
 "best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 82,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5142964681203395,
+"sec": 28.71265411376953,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 83,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.500619283328943,
+"sec": 33.58321785926819,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 84,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.4954187164945463,
+"sec": 36.78599214553833,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 85,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5018116772941157,
+"sec": 30.63166856765747,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 86,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5167512062946933,
+"sec": 33.93325924873352,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 87,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5274615502324423,
+"sec": 36.05809950828552,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 88,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5169843207650708,
+"sec": 36.06676959991455,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 89,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5346630424837349,
+"sec": 32.378093957901,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
 }
 ]

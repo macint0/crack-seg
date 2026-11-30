@@ -476,7 +476,12 @@ def main():
             try:
                 run_job(st, todo[0], args.session, gpus)
             except Exception as e:
-                log(f"runner error: {e!r}; resetting VM and retrying in 60s")
+                js = st["jobs"][todo[0]["name"]]
+                js["attempts"] += 1
+                js["last_error"] = repr(e)[-600:]
+                if js["attempts"] >= MAX_ATTEMPTS:
+                    js["state"] = "failed"
+                log(f"runner error on {todo[0]['name']} (attempt {js['attempts']}): {e!r}; retrying in 60s")
                 st["vm_ready"] = False
                 save_state(st)
                 time.sleep(60)

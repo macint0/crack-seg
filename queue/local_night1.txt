@@ -1,0 +1,7 @@
+# Night 1 local CPU queue: DEAP GP evolution of the filter chain, 3 seeds, each applied to the test sets.
+gp_s0         src.deap_evolve --name gp_s0 --seed 0 --pop 300 --gens 250 --n-train 96 --n-val 48 --workers 9
+gp_s0_apply   src.deap_evolve --name gp_s0 --apply --workers 9
+gp_s1         src.deap_evolve --name gp_s1 --seed 1 --pop 300 --gens 250 --n-train 96 --n-val 48 --workers 9
+gp_s1_apply   src.deap_evolve --name gp_s1 --apply --workers 9
+gp_s2         src.deap_evolve --name gp_s2 --seed 2 --pop 300 --gens 250 --n-train 96 --n-val 48 --workers 9
+gp_s2_apply   src.deap_evolve --name gp_s2 --apply --workers 9

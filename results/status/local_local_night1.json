@@ -1,0 +1,27 @@
+{
+  "gp_s0": {
+    "state": "running",
+    "attempts": 0,
+    "started": "2026-11-30 21:24:23"
+  },
+  "gp_s0_apply": {
+    "state": "pending",
+    "attempts": 0
+  },
+  "gp_s1": {
+    "state": "pending",
+    "attempts": 0
+  },
+  "gp_s1_apply": {
+    "state": "pending",
+    "attempts": 0
+  },
+  "gp_s2": {
+    "state": "pending",
+    "attempts": 0
+  },
+  "gp_s2_apply": {
+    "state": "pending",
+    "attempts": 0
+  }
+}

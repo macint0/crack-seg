@@ -40,7 +40,7 @@ REMOTE_REPO = "/content/crack-seg"
 REMOTE_RUNS = "/content/runs"
 REMOTE_DATA = "/content/data"
 POLL_S = 300          # status poll interval
-CKPT_S = 900          # last.pt mirror interval
+CKPT_S = 600          # last.pt mirror interval (first mirror after POLL_S)
 MAX_ATTEMPTS = 3      # per job (a VM loss does not count as a failed attempt)
 PROVISION_GIVEUP_S = 3 * 3600
 
@@ -191,6 +191,64 @@ def push_code(session):
         exec_py(session, "import subprocess; subprocess.run('tar xzf /content/_code.tgz -C %s', shell=True)" % REMOTE_REPO, timeout=300)
 
 
+CHUNK = 25_000_000   # colab upload rejects single files somewhere between 30 and 90 MB
+
+
+def upload_large(session, local: Path, remote: str) -> bool:
+    """Upload any size: split into CHUNK parts, upload each, reassemble + verify size on the VM."""
+    size = local.stat().st_size
+    if size <= CHUNK:
+        return colab("upload", "-s", session, str(local), remote, timeout=1800).returncode == 0
+    tmpdir = Path("/tmp/_chunks")
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    tmpdir.mkdir()
+    parts = []
+    with open(local, "rb") as f:
+        i = 0
+        while chunk := f.read(CHUNK):
+            pp = tmpdir / f"part{i:04d}"
+            pp.write_bytes(chunk)
+            parts.append(pp)
+            i += 1
+    rdir = "/content/_chunks"
+    exec_py(session, f"import os, shutil; shutil.rmtree('{rdir}', ignore_errors=True); os.makedirs('{rdir}')", timeout=120)
+    for pp in parts:
+        for attempt in range(4):
+            if colab("upload", "-s", session, str(pp), f"{rdir}/{pp.name}", timeout=900).returncode == 0:
+                break
+            time.sleep(10 * (attempt + 1))
+        else:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            return False
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    code = (f"import os, glob, shutil\nos.makedirs(os.path.dirname({remote!r}), exist_ok=True)\n"
+            f"with open({remote!r} + '.tmp', 'wb') as out:\n"
+            f"    for f in sorted(glob.glob('{rdir}/part*')):\n        out.write(open(f, 'rb').read())\n"
+            f"os.replace({remote!r} + '.tmp', {remote!r}); shutil.rmtree('{rdir}')\nprint('SIZE', os.path.getsize({remote!r}))")
+    out = exec_py(session, code, timeout=900).stdout
+    return f"SIZE {size}" in out
+
+
+def ensure_weights(session, cmd: str):
+    """Jobs that take --weights /content/weights/<sub> get ~/weights/<sub> uploaded once per VM."""
+    toks = shlex.split(cmd)
+    if "--weights" not in toks:
+        return
+    remote = toks[toks.index("--weights") + 1]
+    if not remote.startswith("/content/weights/"):
+        return
+    local = Path.home() / "weights" / remote.rsplit("/", 1)[-1]
+    listing = colab("ls", "-s", session, remote, timeout=120).stdout
+    for f in sorted(local.iterdir()):
+        if f.is_dir() or f.name.startswith(".") or f.suffix == ".pt":
+            continue
+        if f.name in listing:
+            continue
+        log(f"uploading weights {f.name} ({f.stat().st_size / 1e6:.0f} MB)")
+        if not upload_large(session, f, f"{remote}/{f.name}"):
+            raise RuntimeError(f"weight upload failed: {f}")
+
+
 # ------------------------------------------------------------------ jobs
 JOB_CODE = r'''
 import subprocess, sys, os
@@ -273,11 +331,13 @@ def run_job(st, job, session, gpus):
         attach_wait(st, js, session, name)
         return finish_job(st, js, session, name)
     push_code(session)
+    ensure_weights(session, job["cmd"])
     # resume: push the mirrored checkpoint if the VM doesn't have this run yet
     if ck.exists() and "last.pt" not in probe.stdout:
         exec_py(session, f"import os; os.makedirs('{REMOTE_RUNS}/{name}', exist_ok=True)", timeout=120)
         log(f"{name}: uploading mirrored last.pt to resume")
-        colab("upload", "-s", session, str(ck), f"{REMOTE_RUNS}/{name}/last.pt", timeout=1800)
+        if not upload_large(session, ck, f"{REMOTE_RUNS}/{name}/last.pt"):
+            log(f"{name}: checkpoint upload failed - starting from scratch")
 
     js.update(state="running", started=js.get("started", now()))
     save_state(st)
@@ -288,7 +348,7 @@ def run_job(st, job, session, gpus):
                                 stdout=out, stderr=subprocess.STDOUT, text=True)
         proc.stdin.write(code)
         proc.stdin.close()
-        last_poll, last_ck = 0.0, time.time()
+        last_poll, last_ck = 0.0, time.time() - CKPT_S + POLL_S
         while True:
             alive = proc.poll() is None
             if time.time() - last_poll > POLL_S or not alive:
@@ -308,9 +368,19 @@ def run_job(st, job, session, gpus):
 
 
 def attach_wait(st, js, session, name):
-    """Poll a job that runs on the VM without a live exec stream until its EXIT file appears."""
-    last_ck = time.time()
+    """Poll a job that runs on the VM until its EXIT file appears.
+
+    Colab reclaims a VM ~15 min after the last exec client disconnects, even while the kernel is busy
+    (observed 30 Nov). So keep a client connected: a trivial exec queued behind the running cell
+    holds a websocket open until the job's cell finishes."""
+    last_ck = time.time() - CKPT_S + POLL_S
+    waiter = None
     while session_alive(session):
+        if waiter is None or waiter.poll() is not None:
+            waiter = subprocess.Popen(["colab", "exec", "-s", session, "--timeout", "0"], stdin=subprocess.PIPE,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+            waiter.stdin.write("print('keepalive')\n")
+            waiter.stdin.close()
         with_ck = time.time() - last_ck > CKPT_S
         s = mirror(session, name, with_ck)
         if with_ck:

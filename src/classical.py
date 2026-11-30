@@ -135,8 +135,59 @@ def run(name: str, cfg: ClassicalConfig, pre: PreprocessConfig, datasets, worker
         print(f"  {name}/{ds}: {len(pairs)} images, median |width error| {mae:.2f} px")
 
 
+def _val_f1(job):
+    """Mean per-image tolerant F1 of one config on a list of val pairs (used by the grid search)."""
+    cfg_d, pre_d, pairs = job
+    cfg = ClassicalConfig(**{k: tuple(v) if isinstance(v, list) else v for k, v in cfg_d.items()})
+    pre = PreprocessConfig(**pre_d)
+    from .metrics import image_counts
+
+    f1s = []
+    for ip, mp in pairs:
+        img, gt = load_pair(ip, mp)
+        _, binary, _, _ = segment(img, cfg, pre)
+        c = image_counts(binary.astype(np.float32), gt, 2)
+        k = 49
+        p = c.tp_pred[k] / c.np_[k] if c.np_[k] else 0.0
+        r = c.tp_gt[k] / c.ng if c.ng else 0.0
+        f1s.append(2 * p * r / (p + r) if p + r else 0.0)
+    return float(np.mean(f1s))
+
+
+def tune(n_val: int = 100, workers: int = 3, seed: int = 0):
+    """Grid search on Crack500 *val* (never test). Writes results/runs/classical_tuning/grid.csv."""
+    import itertools
+    import random
+
+    pairs = list_pairs("crack500", "val")
+    pairs = random.Random(seed).sample(pairs, min(n_val, len(pairs)))
+    grid = []
+    for sig, osc, area, pre in itertools.product([(1, 2, 3, 4), (2, 4, 6, 8), (1, 2, 4, 8)], [0.8, 1.0, 1.3, 1.6],
+                                                 [60, 200], ["default", "none"]):
+        grid.append((ClassicalConfig(enhance="frangi", frangi_sigmas=sig, otsu_scale=osc, min_area=area), pre))
+    for bh, osc, area, pre in itertools.product([(7, 15, 25), (11, 21, 41), (15, 31, 51)], [0.8, 1.0, 1.3, 1.6],
+                                                [60, 200], ["default", "none"]):
+        grid.append((ClassicalConfig(enhance="blackhat", bh_sizes=bh, otsu_scale=osc, min_area=area), pre))
+    jobs = [(asdict(c), parse_config(p).to_dict(), pairs) for c, p in grid]
+    with ProcessPoolExecutor(workers) as ex:
+        f1s = list(ex.map(_val_f1, jobs))
+    rows = [{**asdict(c), "pre": p, "val_f1": f} for (c, p), f in zip(grid, f1s)]
+    df = pd.DataFrame(rows).sort_values("val_f1", ascending=False)
+    out = RESULTS / "runs" / "classical_tuning"
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "grid.csv", index=False)
+    best = {}
+    for enh in ("frangi", "blackhat"):
+        b = df[df.enhance == enh].iloc[0].to_dict()
+        best[enh] = b
+        print(f"best {enh}: val F1 {b['val_f1']:.4f}  {b}")
+    (out / "best.json").write_text(json.dumps(best, indent=2, default=str))
+    return best
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tune", action="store_true", help="grid-search on Crack500 val, then run the best configs")
     ap.add_argument("--name", default=None)
     ap.add_argument("--enhance", default="frangi", choices=["frangi", "blackhat"])
     ap.add_argument("--pre", default="default", help="preprocess spec (see preprocess.parse_config)")
@@ -146,19 +197,32 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-eval", action="store_true")
     args = ap.parse_args()
+    if args.tune:
+        best = tune(workers=args.workers)
+        keys = set(ClassicalConfig.__dataclass_fields__)
+        for enh, b in best.items():
+            cfg = ClassicalConfig(**{k: (tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in b.items() if k in keys})
+            name = f"classical_{enh}"
+            run(name, cfg, parse_config(b["pre"]), args.datasets.split(","), args.workers)
+            _report(name, args.datasets)
+        return
     cfg = ClassicalConfig(enhance=args.enhance, **(json.loads(args.cfg) if args.cfg else {}))
     pre = parse_config(args.pre)
     name = args.name or f"classical_{args.enhance}"
     run(name, cfg, pre, args.datasets.split(","), args.workers, args.limit)
     if not args.no_eval:
-        from .evaluate import build_table, evaluate_method
+        _report(name, args.datasets)
 
-        for spec in args.datasets.split(","):
-            ds, split = spec.split("/")
-            s = evaluate_method(name, ds, split)
-            print(f"{name:24s} {ds:10s} P={s['precision']:.3f} R={s['recall']:.3f} F1={s['f1']:.3f} "
-                  f"mIoU={s['miou']:.3f} ODS={s['ODS']:.3f} OIS={s['OIS']:.3f}")
-        build_table()
+
+def _report(name, datasets):
+    from .evaluate import build_table, evaluate_method
+
+    for spec in datasets.split(","):
+        ds, split = spec.split("/")
+        s = evaluate_method(name, ds, split, workers=3)
+        print(f"{name:24s} {ds:10s} P={s['precision']:.3f} R={s['recall']:.3f} F1={s['f1']:.3f} "
+              f"mIoU={s['miou']:.3f} ODS={s['ODS']:.3f} OIS={s['OIS']:.3f}")
+    build_table()
 
 
 if __name__ == "__main__":

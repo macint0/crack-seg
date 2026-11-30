@@ -1,4 +1,4 @@
-# Colab queue `night1`  (updated 2026-12-01 03:13:01)
+# Colab queue `night1`  (updated 2026-12-01 03:49:50)
 
 VM: L4
 
@@ -11,7 +11,7 @@ VM: L4
 | b_focaldice | done | 0 | 53/60 | 0.8666 | 2026-12-01 00:37:20 | 2026-12-01 01:05:00 |
 | ctrl_noaug | done | 0 | 36/60 | 0.8614 | 2026-12-01 01:05:21 | 2026-12-01 01:33:16 |
 | c_synth | done | 0 | 41/60 | 0.8633 | 2026-12-01 01:34:21 | 2026-12-01 02:42:56 |
-| c_synth_noaug | running | 0 | - | - | 2026-12-01 02:48:02 | - |
+| c_synth_noaug | done | 0 | 58/60 | 0.8613 | 2026-12-01 02:48:02 | 2026-12-01 03:48:26 |
 | sam3_crack | pending | 0 | - | - | - | - |
 | sam3_ens | pending | 0 | - | - | - | - |
 | low25 | pending | 0 | - | - | - | - |
@@ -26,4 +26,4 @@ VM: L4
 | pre_clahe | pending | 0 | - | - | - | - |
 | pre_all | pending | 0 | - | - | - | - |
 
-Next up: c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all
+Next up: sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all

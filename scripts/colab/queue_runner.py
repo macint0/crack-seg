@@ -239,6 +239,8 @@ def ensure_weights(session, cmd: str):
     if not remote.startswith("/content/weights/"):
         return
     local = Path.home() / "weights" / remote.rsplit("/", 1)[-1]
+    exec_py(session, f"import os; os.makedirs({remote!r}, exist_ok=True)", timeout=120)   # upload won't create dirs
+    time.sleep(5)
     listing = colab("ls", "-s", session, remote, timeout=120).stdout
     for f in sorted(local.iterdir()):
         if f.is_dir() or f.name.startswith(".") or f.suffix == ".pt":

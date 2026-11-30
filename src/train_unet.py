@@ -58,6 +58,7 @@ def parse_args(argv=None):
     ap.add_argument("--tol", type=int, default=2, help="pixel tolerance for val F1")
     ap.add_argument("--val-every", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0, help="use only N train/val images (smoke tests)")
+    ap.add_argument("--synth-version", type=int, default=1, help="1: local blur/noise band (original); 2: multiplier-only optics")
     ap.add_argument("--synth-only", type=int, default=0, help="train ONLY on N procedural synthetic images (val stays real)")
     ap.add_argument("--init", default="", help="initialise weights from <out>/<run>/best.pt (e.g. a synth-only run)")
     ap.add_argument("--train-frac", type=float, default=1.0, help="fraction of real training images (low-data experiments)")
@@ -106,10 +107,12 @@ def validate(model, ds, device, dtype, tol):
     return aggregate(counts, threshold=0.5).summary
 
 
-def build_synth_fn():
-    from .synth_cracks import paste_random_cracks  # implemented in synth_cracks.py
+def build_synth_fn(version: int = 1):
+    from functools import partial
 
-    return paste_random_cracks
+    from .synth_cracks import paste_random_cracks
+
+    return partial(paste_random_cracks, version=version)
 
 
 def main(argv=None):
@@ -149,7 +152,7 @@ def main(argv=None):
             make_dataset(args.synth_only, sdir, seed=args.seed)
             train_pairs = pairs_in_dir(sdir)
             print(f"synthetic-only training: {len(train_pairs)} procedural images from {sdir}")
-        synth_fn = build_synth_fn() if args.synth_p > 0 else None
+        synth_fn = build_synth_fn(args.synth_version) if args.synth_p > 0 else None
         train_ds = CrackDataset(train_pairs, train=True, crop=args.crop, pre=pre, aug=aug, synth_fn=synth_fn, synth_p=args.synth_p)
         val_ds = CrackDataset(val_pairs, train=False, pre=pre)
         loader = DataLoader(train_ds, batch_size=args.bs, shuffle=True, num_workers=args.workers, drop_last=True,

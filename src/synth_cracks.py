@@ -79,6 +79,9 @@ class CrackParams:
     depth_contrast: tuple = (0.35, 0.85)  # darkening of the crack floor (min, max)
     roughness: float = 0.25               # edge roughness (relative radius jitter)
     blur: tuple = (0.4, 1.0)              # optical blur sigma range (px)
+    optics: str = "local"                 # v1 'local': blur + add noise in a band around the crack (shortcut cue!)
+                                          # v2 'multiplier': blur only the crack's shading multiplier, add no noise,
+                                          #    so the background texture keeps its own blur/noise statistics
 
 
 def _densify(pts: np.ndarray, step: float = 1.0) -> np.ndarray:
@@ -268,6 +271,19 @@ def shade_and_composite(bg: np.ndarray, depth_ss: np.ndarray, radius_ss: np.ndar
         img = img[..., None]
     floor_tint = np.array([rng.uniform(0.85, 1.0), rng.uniform(0.9, 1.0), 1.0], np.float32)[: img.shape[2]]
     tint = 1 + (floor_tint - 1) * depth[..., None]
+    if p.optics == "multiplier":
+        sigma = rng.uniform(*p.blur)
+        mult = cv2.GaussianBlur(mult, (0, 0), sigma)
+        tint = cv2.GaussianBlur(tint, (0, 0), sigma)
+        if tint.ndim == 2:
+            tint = tint[..., None]
+        out = img * mult[..., None] * tint
+        floor = depth > 0.3
+        out[floor] *= np.where(rng.random(int(floor.sum())) < 0.15, rng.uniform(0.85, 1.15), 1.0)[:, None]
+        out = np.clip(out, 0, 255).astype(np.uint8)
+        if bg.ndim == 2:
+            out = out[..., 0]
+        return Rendered(out, mask, depth, mult)
     out = img * mult[..., None] * tint
     # debris speckle on the crack floor
     floor = depth > 0.3
@@ -442,11 +458,17 @@ PASTE_PARAMS = [CrackParams(width_median=10.0, width_sigma=0.5), CrackParams(wid
 
 
 def paste_random_cracks(img: np.ndarray, mask: np.ndarray, rng: np.random.Generator | None = None,
-                        max_cracks: int = 2) -> tuple[np.ndarray, np.ndarray]:
+                        max_cracks: int = 2, version: int = 1) -> tuple[np.ndarray, np.ndarray]:
     """Online augmentation: render 1..max_cracks synthetic cracks onto a real training image and
-    OR their exact masks into the existing label. Used by CrackDataset(synth_fn=...)."""
+    OR their exact masks into the existing label. Used by CrackDataset(synth_fn=...).
+    version 1: local blur + noise band around the crack (original); version 2: blur the shading
+    multiplier only (no local image-statistics cue) - see CrackParams.optics."""
+    from dataclasses import replace
+
     rng = rng or np.random.default_rng()
     p = PASTE_PARAMS[int(rng.random() < 0.4)]
+    if version >= 2:
+        p = replace(p, optics="multiplier")
     r = render_cracks(img, rng, p, n_cracks=int(rng.integers(1, max_cracks + 1)))
     return r.image, mask | r.mask
 

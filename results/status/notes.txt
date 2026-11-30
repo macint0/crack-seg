@@ -1,0 +1,1 @@
+﻿Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.

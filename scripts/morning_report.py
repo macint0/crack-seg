@@ -33,7 +33,13 @@ def main():
     ap.add_argument("--todo", action="append", default=[], help="item for 'what I need from you'")
     ap.add_argument("--note", action="append", default=[])
     a = ap.parse_args()
-    L = [f"# Morning report — {datetime.now():%a %d %b %H:%M}", ""]
+    tf = R / "status" / "todo.txt"
+    if tf.exists():
+        a.todo += [l.strip() for l in tf.read_text(encoding='utf-8-sig').splitlines() if l.strip()]
+    nf = R / "status" / "notes.txt"
+    if nf.exists():
+        a.note += [l.strip() for l in nf.read_text(encoding='utf-8-sig').splitlines() if l.strip()]
+    L = [f"# Morning report - {datetime.now():%a %d %b %H:%M}", ""]
 
     # ---------------- queues
     finished, failed, running = [], [], []
@@ -44,7 +50,7 @@ def main():
             if not isinstance(j, dict) or "state" not in j:
                 continue
             (finished if j["state"] == "done" else failed if j["state"] == "failed" else running).append((qf.stem, name, j))
-    L += ["## Jobs", f"- **done:** {', '.join(n for _, n, _ in finished) or '—'}",
+    L += ["## Jobs", f"- **done:** {', '.join(n for _, n, _ in finished) or '-'}",
           f"- **failed:** {', '.join(n for _, n, _ in failed) or 'none'}",
           f"- **still queued / running:** {', '.join(n for _, n, _ in running) or 'none'}", ""]
     for q, n, j in failed:
@@ -60,7 +66,7 @@ def main():
     if rows:
         L += ["## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)", "",
               "| run | val ODS | Crack500 | DeepCrack | CFD |", "|---|---|---|---|---|"]
-        f = lambda x: f"{x:.3f}" if isinstance(x, (int, float)) else "—"
+        f = lambda x: f"{x:.3f}" if isinstance(x, (int, float)) else "-"
         L += [f"| {r[0]} | {f(r[1])} | {f(r[2])} | {f(r[3])} | {f(r[4])} |" for r in rows]
         L.append("")
 
@@ -94,7 +100,7 @@ def main():
     L += ["## Compute", f"- Colab: {colab_units()}", ""]
     if a.note:
         L += ["## Notes"] + [f"- {n}" for n in a.note] + [""]
-    L += ["## What I need from you tonight"] + ([f"- [ ] {t}" for t in a.todo] or ["- nothing blocking — just read this"]) + [""]
+    L += ["## What I need from you tonight"] + ([f"- [ ] {t}" for t in a.todo] or ["- nothing blocking - just read this"]) + [""]
     (REPO / "MORNING.md").write_text("\n".join(L), encoding="utf-8")
     print("\n".join(L))
 

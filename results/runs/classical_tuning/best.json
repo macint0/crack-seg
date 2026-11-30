@@ -1,0 +1,48 @@
+{
+  "frangi": {
+    "enhance": "frangi",
+    "bh_sizes": [
+      7,
+      15,
+      25
+    ],
+    "frangi_sigmas": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "frangi_beta": 0.5,
+    "frangi_gamma": null,
+    "thresh": "otsu",
+    "otsu_scale": 0.8,
+    "min_area": 60,
+    "min_elongation": 3.0,
+    "close_size": 3,
+    "pre": "none",
+    "val_f1": 0.1454798817167231
+  },
+  "blackhat": {
+    "enhance": "blackhat",
+    "bh_sizes": [
+      15,
+      31,
+      51
+    ],
+    "frangi_sigmas": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "frangi_beta": 0.5,
+    "frangi_gamma": null,
+    "thresh": "otsu",
+    "otsu_scale": 1.6,
+    "min_area": 60,
+    "min_elongation": 3.0,
+    "close_size": 3,
+    "pre": "none",
+    "val_f1": 0.39725077591440083
+  }
+}

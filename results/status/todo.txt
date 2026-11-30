@@ -1,0 +1,1 @@
+﻿Skim the synthetic samples: results/synth/samples_procedural.png and samples_pasted.png (realistic enough?)

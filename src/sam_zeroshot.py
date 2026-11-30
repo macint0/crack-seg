@@ -2,7 +2,7 @@
 
 SAM 3 accepts a short noun phrase as a prompt and returns every instance of that concept. We prompt
 with "crack" (optionally an ensemble of phrasings) and turn the instances into
-    score map  = per-pixel max over instances of (instance score x mask probability)   -> ODS / OIS
+    score map  = per-pixel max over instances of (instance score x binary instance mask) -> ODS / OIS
     binary     = union of instances with score >= 0.5, mask prob >= 0.5 (SAM defaults) -> P / R / F1
 No threshold is tuned on our data: that is what makes it zero-shot.
 
@@ -51,7 +51,7 @@ def load_sam3(weights: str, device):
 
 
 @torch.no_grad()
-def predict(img_bgr: np.ndarray, prompts: list[str], proc, model, device, inst_thr=0.5, mask_thr=0.5):
+def predict(img_bgr: np.ndarray, prompts: list[str], proc, model, device, inst_thr=0.5, mask_thr=0.5, debug=False):
     from PIL import Image
 
     rgb = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))
@@ -65,18 +65,19 @@ def predict(img_bgr: np.ndarray, prompts: list[str], proc, model, device, inst_t
             inputs = {k: (v.to(model.dtype) if torch.is_tensor(v) and v.is_floating_point() else v) for k, v in inputs.items()}
         out = model(**inputs)
         res = proc.post_process_instance_segmentation(
-            out, threshold=0.05, mask_threshold=0.0, target_sizes=[(h, w)])[0]
+            out, threshold=0.05, mask_threshold=mask_thr, target_sizes=[(h, w)])[0]
         masks, scores = res.get("masks"), res.get("scores")
         if masks is None or len(scores) == 0:
             continue
-        m = masks.float().cpu().numpy()
-        if m.max() > 1 or m.min() < 0:   # logits -> probabilities
-            m = 1 / (1 + np.exp(-m))
+        m = masks.cpu().numpy().astype(bool)          # binary instance masks (prob >= mask_thr)
         s = scores.float().cpu().numpy()
+        if debug:
+            print(f"    '{text}': {len(s)} instances, scores {np.round(np.sort(s)[::-1][:6], 2).tolist()}, "
+                  f"areas % {[round(100 * mi.mean(), 1) for mi in m[np.argsort(-s)][:6]]}", flush=True)
         for mi, si in zip(m, s):
-            score = np.maximum(score, si * mi)
+            score[mi] = np.maximum(score[mi], si)      # score map = best instance confidence covering the pixel
             if si >= inst_thr:
-                binary |= mi >= mask_thr
+                binary |= mi
                 n_inst += 1
     return score, binary, n_inst
 
@@ -90,6 +91,7 @@ def main():
     ap.add_argument("--datasets", default="crack500/test,deepcrack/test,cfd/test")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--tol", type=int, default=2)
+    ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
 
     run = Path(args.out) / args.name
@@ -118,7 +120,7 @@ def main():
                 score = cv2.imread(str(fp), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
                 binary = cv2.imread(str(fb), cv2.IMREAD_GRAYSCALE) > 127
             else:
-                score, binary, n = predict(img, args.prompts, proc, model, device)
+                score, binary, n = predict(img, args.prompts, proc, model, device, debug=args.debug)
                 n_empty += n == 0
                 cv2.imwrite(str(fp), np.round(score * 255).astype(np.uint8))
                 cv2.imwrite(str(fb), (binary * 255).astype(np.uint8))

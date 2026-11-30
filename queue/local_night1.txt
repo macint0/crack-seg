@@ -5,3 +5,5 @@ gp_s1         src.deap_evolve --name gp_s1 --seed 1 --pop 300 --gens 250 --n-tra
 gp_s1_apply   src.deap_evolve --name gp_s1 --apply --workers 9
 gp_s2         src.deap_evolve --name gp_s2 --seed 2 --pop 300 --gens 250 --n-train 96 --n-val 48 --workers 9
 gp_s2_apply   src.deap_evolve --name gp_s2 --apply --workers 9
+# end of night: evaluate everything, case grids, MORNING.md (waits for the Colab queue or 07:00)
+wrapup        scripts.night_wrapup --queue night1 --deadline 07:00

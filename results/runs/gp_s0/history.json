@@ -664,5 +664,77 @@
 "avg_fit": 0.5256362148182601,
 "sec": 29.7772274017334,
 "best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 74,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5162103747492428,
+"sec": 29.15385913848877,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 75,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5159470650278062,
+"sec": 33.36751866340637,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 76,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5069730840891297,
+"sec": 26.845871686935425,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 77,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5206547873516411,
+"sec": 26.541710376739502,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 78,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5023711587625876,
+"sec": 27.290489435195923,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 79,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.509628279058606,
+"sec": 27.56231999397278,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 80,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.5186281973373216,
+"sec": 28.015930652618408,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 81,
+"best_fit": 0.666887442404901,
+"best_val_f1": 0.7013803067943809,
+"best_size": 13,
+"avg_fit": 0.511510814149144,
+"sec": 31.159989595413208,
+"best": "gauss1(sub(open3(flat), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
 }
 ]

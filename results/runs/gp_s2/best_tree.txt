@@ -1,0 +1,5 @@
+0.6752	9	sub(dilate3(clahe(img)), stretch(add(img, gauss2(img))))
+0.6752	9	sub(dilate3(clahe(img)), stretch(add(gauss2(img), img)))
+0.6744	10	sub(dilate3(clahe(img)), stretch(add(med5(gauss2(img)), img)))
+0.6742	10	sub(dilate3(clahe(img)), stretch(add(gauss1(gauss2(img)), img)))
+0.6742	10	sub(dilate3(clahe(img)), stretch(add(gauss2(gauss1(img)), img)))

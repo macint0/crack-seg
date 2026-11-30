@@ -49,9 +49,11 @@ def image_tags(img: np.ndarray, gt: np.ndarray) -> dict:
     dark_frac = float((big < 0.7 * np.median(big)).mean())
     lapvar = float(cv2.Laplacian(g, cv2.CV_32F).var())
     # straight lines not explained by the crack label
-    edges = cv2.Canny(g.astype(np.uint8), 40, 120)
-    edges[cv2.dilate(gt.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0] = 0
-    lines = cv2.HoughLinesP(edges, 1, np.pi / 180, 80, minLineLength=int(0.5 * min(h, w)), maxLineGap=6)
+    # joints: long, straight, DARK lines (black-hat response, not texture edges) away from the labelled crack
+    bh = cv2.morphologyEx(g.astype(np.uint8), cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    darkline = (bh > np.percentile(bh, 97)).astype(np.uint8) * 255
+    darkline[cv2.dilate(gt.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0] = 0
+    lines = cv2.HoughLinesP(darkline, 1, np.pi / 180, 120, minLineLength=int(0.6 * max(h, w)), maxLineGap=8)
     # big dark blobs away from the crack
     dark = (g < np.percentile(g, 8)).astype(np.uint8)
     dark[near] = 0
@@ -90,7 +92,7 @@ def tag_dataset(ds: str, split: str = "test") -> pd.DataFrame:
             t.append("shadow")
         if r.lap_var <= blur_thr:
             t.append("blur")
-        if r.n_straight_lines >= 2:
+        if r.n_straight_lines >= 1:
             t.append("joint?")
         if r.n_dark_blobs >= 1:
             t.append("stain?")

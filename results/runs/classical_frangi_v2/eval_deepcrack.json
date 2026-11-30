@@ -1,0 +1,26 @@
+{
+  "precision": 0.9585544800905852,
+  "recall": 0.5339601160081652,
+  "f1": 0.6858624535092329,
+  "miou": 0.6732236089141481,
+  "iou_crack": 0.37509931175219313,
+  "ODS": 0.7286268024084969,
+  "ODS_thr": 0.33,
+  "OIS": 0.852840773319296,
+  "n_images": 237,
+  "has_probs": true,
+  "missing_preds": 0,
+  "confusion_tol": [
+    [
+      47327693,
+      38396
+    ],
+    [
+      998380,
+      1143883
+    ]
+  ],
+  "tol": 2,
+  "method": "classical_frangi_v2",
+  "dataset": "deepcrack"
+}

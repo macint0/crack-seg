@@ -1,4 +1,4 @@
-﻿"""Classical crack segmentation - no training. Inspired by Nishikawa et al. (2012), "Concrete crack
+"""Classical crack segmentation - no training. Inspired by Nishikawa et al. (2012), "Concrete crack
 detection by multiple sequential image filtering": a fixed chain of filters, each removing one kind of
 nuisance, followed by a global threshold and shape-based clean-up.
 
@@ -154,13 +154,9 @@ def _val_f1(job):
     return float(np.mean(f1s))
 
 
-def tune(n_val: int = 100, workers: int = 3, seed: int = 0):
-    """Grid search on Crack500 *val* (never test). Writes results/runs/classical_tuning/grid.csv."""
+def _default_grid():
     import itertools
-    import random
 
-    pairs = list_pairs("crack500", "val")
-    pairs = random.Random(seed).sample(pairs, min(n_val, len(pairs)))
     grid = []
     for sig, osc, area, pre in itertools.product([(1, 2, 3, 4), (2, 4, 6, 8), (1, 2, 4, 8)], [0.8, 1.0, 1.3, 1.6],
                                                  [60, 200], ["default", "none"]):
@@ -168,12 +164,33 @@ def tune(n_val: int = 100, workers: int = 3, seed: int = 0):
     for bh, osc, area, pre in itertools.product([(7, 15, 25), (11, 21, 41), (15, 31, 51)], [0.8, 1.0, 1.3, 1.6],
                                                 [60, 200], ["default", "none"]):
         grid.append((ClassicalConfig(enhance="blackhat", bh_sizes=bh, otsu_scale=osc, min_area=area), pre))
+    return grid
+
+
+def tune(n_val: int = 100, workers: int = 3, seed: int = 0, wide: bool = False):
+    """Grid search on Crack500 *val* (never test). Writes results/runs/classical_tuning[_wide]/grid.csv.
+    wide=True: the second, wider grid (the first grid's best values sat on its boundary)."""
+    import itertools
+    import random
+
+    pairs = list_pairs("crack500", "val")
+    pairs = random.Random(seed).sample(pairs, min(n_val, len(pairs)))
+    grid = []
+    if wide:
+        for sig, osc, area, pre in itertools.product([(2, 4, 8, 12), (4, 8, 12, 16)], [0.8, 1.2, 1.6, 2.0],
+                                                     [60, 200, 500], ["none", "flatten=none,denoise=none,clahe=1"]):
+            grid.append((ClassicalConfig(enhance="frangi", frangi_sigmas=sig, otsu_scale=osc, min_area=area), pre))
+        for bh, osc, area, pre in itertools.product([(15, 31, 51), (21, 41, 61), (31, 61, 91)], [1.4, 1.6, 1.9, 2.2, 2.6],
+                                                    [60, 200, 500], ["none", "flatten=none,denoise=none,clahe=1"]):
+            grid.append((ClassicalConfig(enhance="blackhat", bh_sizes=bh, otsu_scale=osc, min_area=area), pre))
+    else:
+        grid = _default_grid()
     jobs = [(asdict(c), parse_config(p).to_dict(), pairs) for c, p in grid]
     with ProcessPoolExecutor(workers) as ex:
         f1s = list(ex.map(_val_f1, jobs))
     rows = [{**asdict(c), "pre": p, "val_f1": f} for (c, p), f in zip(grid, f1s)]
     df = pd.DataFrame(rows).sort_values("val_f1", ascending=False)
-    out = RESULTS / "runs" / "classical_tuning"
+    out = RESULTS / "runs" / ("classical_tuning_wide" if wide else "classical_tuning")
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "grid.csv", index=False)
     best = {}
@@ -220,6 +237,7 @@ def ablate_pre(enhance: str = "blackhat", datasets: str = "crack500/test,deepcra
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tune", action="store_true", help="grid-search on Crack500 val, then run the best configs")
+    ap.add_argument("--wide", action="store_true", help="with --tune: the wider second grid; runs named classical_<enh>_v2")
     ap.add_argument("--ablate-pre", action="store_true", help="toggle each preprocessing stage on the tuned chain")
     ap.add_argument("--name", default=None)
     ap.add_argument("--enhance", default="frangi", choices=["frangi", "blackhat"])
@@ -234,11 +252,11 @@ def main():
         ablate_pre(args.enhance, args.datasets, args.workers)
         return
     if args.tune:
-        best = tune(workers=args.workers)
+        best = tune(workers=args.workers, wide=args.wide)
         keys = set(ClassicalConfig.__dataclass_fields__)
         for enh, b in best.items():
             cfg = ClassicalConfig(**{k: (tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in b.items() if k in keys})
-            name = f"classical_{enh}"
+            name = f"classical_{enh}" + ("_v2" if args.wide else "")
             run(name, cfg, parse_config(b["pre"]), args.datasets.split(","), args.workers)
             _report(name, args.datasets)
         return

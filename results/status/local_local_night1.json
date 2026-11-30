@@ -25,16 +25,20 @@
     "finished": "2026-12-01 00:43:59"
   },
   "gp_s2": {
-    "state": "running",
+    "state": "done",
     "attempts": 0,
-    "started": "2026-12-01 00:43:59"
+    "started": "2026-12-01 00:43:59",
+    "finished": "2026-12-01 02:15:36"
   },
   "gp_s2_apply": {
-    "state": "pending",
-    "attempts": 0
+    "state": "done",
+    "attempts": 0,
+    "started": "2026-12-01 02:15:36",
+    "finished": "2026-12-01 02:16:23"
   },
   "wrapup": {
-    "state": "pending",
-    "attempts": 0
+    "state": "running",
+    "attempts": 0,
+    "started": "2026-12-01 02:16:23"
   }
 }

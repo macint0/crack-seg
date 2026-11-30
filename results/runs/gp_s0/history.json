@@ -1312,5 +1312,23 @@
 "avg_fit": 0.5350199310774346,
 "sec": 27.359195470809937,
 "best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 146,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5278281945041232,
+"sec": 28.777132272720337,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
+},
+{
+"gen": 147,
+"best_fit": 0.6697924354877686,
+"best_val_f1": 0.7046109450666204,
+"best_size": 14,
+"avg_fit": 0.5210986435370761,
+"sec": 23.075793981552124,
+"best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))"
 }
 ]

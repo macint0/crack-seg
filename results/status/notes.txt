@@ -2,3 +2,4 @@
 Classical (tuned on Crack500 val) test F1, 2 px tol: black-hat Crack500 0.40 / DeepCrack 0.79 / CFD 0.62; Frangi 0.13 / 0.65 / 0.69. Preprocessing HURT classical on Crack500 val (0.27 with vs 0.40 without).
 Skeleton width estimates: median abs error 0.8 px (CFD), 2 px (DeepCrack), 13 px (Crack500: labels much wider than the dark crack core).
 SAM 3 (facebook/sam3, transformers) used instead of 3.1: the 3.1 release has no transformers weights and its update targets video tracking. CPU smoke test on 4 images: F1 0.92-0.96.
+Baseline U-Net (scratch, BCE) test F1 @ val threshold 0.41: Crack500 0.80 / DeepCrack 0.77 / CFD 0.70 (2 px tol). Note MixerCSeg's paper reports U-Net Crack500 F1 0.54 under a different split/protocol - see results/tables/mixercseg_reported.md.

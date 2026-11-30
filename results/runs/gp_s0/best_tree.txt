@@ -1,0 +1,5 @@
+0.6698	14	gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(img), stretch(gauss2(gauss2(erode3(img))))))))
+0.6698	14	gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))
+0.6682	15	gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(open3(img))))))
+0.6678	15	gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(stretch(img))))))
+0.6678	15	gauss1(sub(gauss2(open3(flatten(img))), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))

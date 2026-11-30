@@ -1,1 +1,2 @@
 ﻿Skim the synthetic samples: results/synth/samples_procedural.png and samples_pasted.png (realistic enough?)
+Decide: Focal+Dice beat Dice+BCE on all 3 test sets (small margins, 1 seed). Tonight's (c)/ablation runs use Dice+BCE for consistency. Want (c) repeated on Focal+Dice tonight (~25 min/run on L4)? Reply yes/no.

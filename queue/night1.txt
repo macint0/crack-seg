@@ -9,15 +9,15 @@ b_focaldice       src.train_unet --arch resnet34 --loss focal_dice
 ctrl_noaug        src.train_unet --arch resnet34 --loss dice_bce --aug none
 # (c) synthetic cracks pasted online onto real training images (added 21:30, picked up automatically)
 c_synth           src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5
-c_synth_noaug     src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5
+c_synth_noaug     src.train_unet --arch resnet34 --loss dice_bce --aug none --synth-p 0.5 --workers 6
 # SAM 3 zero-shot (weights uploaded from WSL ~/weights/sam3 once per VM) (added 22:20)
 sam3_crack        src.sam_zeroshot --weights /content/weights/sam3 --prompts crack
 sam3_ens          src.sam_zeroshot --weights /content/weights/sam3 --prompts crack "concrete crack" "pavement crack"
 # low-data regime: does synthetic data help more when real data is scarce? (25 % / 10 % of real train)
 low25            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25
-low25_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5
+low25_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --workers 6
 low10            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10
-low10_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5
+low10_synth      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --workers 6
 # synthetic -> real: train ONLY on 3000 procedural renders; then use it to warm-start the 10 % real run
 synth_only       src.train_unet --arch resnet34 --loss dice_bce --synth-only 3000
 low10_synthpre   src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --init synth_only

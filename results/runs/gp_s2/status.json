@@ -1,0 +1,10 @@
+{
+ "state": "running",
+ "gen": 153,
+ "gens": 250,
+ "best_train_fit": 0.6751783833179201,
+ "best_val_f1": 0.6708481750283996,
+ "best": "sub(dilate3(clahe(img)), stretch(add(img, gauss2(img))))",
+ "eta_min": 34.5,
+ "updated": "2026-12-01 01:39:57"
+}

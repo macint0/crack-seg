@@ -1,0 +1,9 @@
+{
+ "state": "done",
+ "gen": 249,
+ "gens": 250,
+ "best": "med5(close7(gauss1(gauss1(sub(flat, stretch(add(img, erode3(img))))))))",
+ "best_train_fit": 0.7328149111347331,
+ "best_val_f1": 0.7131511773637748,
+ "updated": "2026-12-01 00:43:07"
+}

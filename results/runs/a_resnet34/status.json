@@ -1,1 +1,1 @@
-{"state": "training", "updated": "2026-11-30 16:09:57", "epoch": 11, "epochs": 60, "best": 0.8556624287378379}
+{"state": "done", "updated": "2026-11-30 16:28:16", "epoch": 47, "epochs": 60, "best": 0.8694902847618786}

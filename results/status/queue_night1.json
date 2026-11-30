@@ -1,9 +1,10 @@
 {
   "jobs": {
     "baseline": {
-      "state": "pending",
+      "state": "running",
       "attempts": 0,
-      "cmd": "src.train_unet --arch unet --loss bce"
+      "cmd": "src.train_unet --arch unet --loss bce",
+      "started": "2026-11-30 21:08:35"
     },
     "a_resnet34": {
       "state": "pending",
@@ -39,6 +40,7 @@
     "b_focaldice",
     "ctrl_noaug"
   ],
-  "vm_ready": false,
-  "updated": "2026-11-30 21:05:43"
+  "vm_ready": true,
+  "updated": "2026-11-30 21:08:35",
+  "vm": "T4"
 }

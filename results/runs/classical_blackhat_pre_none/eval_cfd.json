@@ -1,0 +1,26 @@
+{
+  "precision": 0.6926917393421199,
+  "recall": 0.5659115352442085,
+  "f1": 0.6229162971007232,
+  "miou": 0.6329447304867363,
+  "iou_crack": 0.28227019030981915,
+  "ODS": 0.5990933167646009,
+  "ODS_thr": 0.99,
+  "OIS": 0.623142079190641,
+  "n_images": 118,
+  "has_probs": true,
+  "missing_preds": 0,
+  "confusion_tol": [
+    [
+      17759960,
+      71955
+    ],
+    [
+      127138,
+      165747
+    ]
+  ],
+  "tol": 2,
+  "method": "classical_blackhat_pre_none",
+  "dataset": "cfd"
+}

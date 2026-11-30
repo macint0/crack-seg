@@ -194,10 +194,22 @@ def build_toolbox(pool):
     return tb
 
 
+
+def _replace(tmp, dst, tries: int = 20):
+    """os.replace with retries: on Windows a scanner/indexer can briefly lock the target (WinError 5/32)."""
+    for i in range(tries):
+        try:
+            tmp.replace(dst)
+            return
+        except PermissionError:
+            time.sleep(0.5 * (i + 1))
+    tmp.replace(dst)
+
+
 def write_status(run, **kw):
     kw["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
     (run / "status.tmp").write_text(json.dumps(kw, indent=1))
-    (run / "status.tmp").replace(run / "status.json")
+    _replace(run / "status.tmp", run / "status.json")
 
 
 def evolve(args):
@@ -252,7 +264,7 @@ def evolve(args):
         if (gen + 1) % args.ckpt_every == 0 or gen == args.gens - 1:
             tmp = run / "checkpoint.tmp"
             tmp.write_bytes(pickle.dumps({"pop": pop, "hof": hof, "gen": gen, "log": log, "rng": random.getstate()}))
-            tmp.replace(ck_path)
+            _replace(tmp, ck_path)
             (run / "history.json").write_text(json.dumps(log, indent=0))
     pool.close()
     (run / "best_tree.txt").write_text("\n".join(f"{i.fitness.values[0]:.4f}\t{len(i)}\t{i}" for i in hof))

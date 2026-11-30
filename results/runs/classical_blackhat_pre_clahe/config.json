@@ -1,0 +1,36 @@
+{
+  "method": "classical",
+  "cfg": {
+    "enhance": "blackhat",
+    "bh_sizes": [
+      15,
+      31,
+      51
+    ],
+    "frangi_sigmas": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "frangi_beta": 0.5,
+    "frangi_gamma": null,
+    "thresh": "otsu",
+    "otsu_scale": 1.6,
+    "min_area": 60,
+    "min_elongation": 3.0,
+    "close_size": 3
+  },
+  "pre_cfg": {
+    "flatten": null,
+    "flatten_ksize": 41,
+    "denoise": null,
+    "median_ksize": 3,
+    "bilateral_d": 7,
+    "bilateral_sigma_color": 30.0,
+    "bilateral_sigma_space": 7.0,
+    "clahe": true,
+    "clahe_clip": 2.0,
+    "clahe_tile": 8
+  }
+}

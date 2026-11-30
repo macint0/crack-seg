@@ -1,0 +1,26 @@
+{
+  "precision": 0.7288124541884101,
+  "recall": 0.8166294241183272,
+  "f1": 0.7702259180477798,
+  "miou": 0.7457816401736292,
+  "iou_crack": 0.5206443019775694,
+  "ODS": 0.6609587476098026,
+  "ODS_thr": 0.9,
+  "OIS": 0.808465250228731,
+  "n_images": 237,
+  "has_probs": true,
+  "missing_preds": 0,
+  "confusion_tol": [
+    [
+      46746378,
+      619711
+    ],
+    [
+      392828,
+      1749435
+    ]
+  ],
+  "tol": 2,
+  "method": "classical_blackhat_pre_clahe",
+  "dataset": "deepcrack"
+}

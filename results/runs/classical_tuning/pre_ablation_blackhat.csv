@@ -1,0 +1,8 @@
+pre,spec,val_f1
+none,noflat+nodenoise+noclahe,0.39725077591440083
+flatten,median+nodenoise+noclahe,0.2720264555211472
+flatten_closing,closing+nodenoise+noclahe,0.33049545426846116
+median,noflat+median+noclahe,0.392917336089602
+bilateral,noflat+bilateral+noclahe,0.39260365274231845
+clahe,noflat+nodenoise+clahe,0.40622215932172506
+all,median+median+clahe,0.2620814022448991

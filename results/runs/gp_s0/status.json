@@ -1,10 +1,10 @@
 {
  "state": "running",
- "gen": 147,
+ "gen": 244,
  "gens": 250,
  "best_train_fit": 0.6697924354877686,
  "best_val_f1": 0.7046109450666204,
- "best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(gauss2(gauss2(erode3(img)))), stretch(img)))))",
- "eta_min": 49.7,
- "updated": "2026-11-30 22:37:11"
+ "best": "gauss1(sub(gauss2(open3(flat)), erode3(add(stretch(img), stretch(gauss2(gauss2(erode3(img))))))))",
+ "eta_min": 1.9,
+ "updated": "2026-11-30 23:14:58"
 }

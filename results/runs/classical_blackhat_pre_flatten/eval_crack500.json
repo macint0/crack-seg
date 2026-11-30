@@ -1,0 +1,26 @@
+{
+  "precision": 0.2852628189638993,
+  "recall": 0.24887355215395507,
+  "f1": 0.2658286343782109,
+  "miou": 0.5155497210550808,
+  "iou_crack": 0.10434166939470348,
+  "ODS": 0.20393118985608738,
+  "ODS_thr": 0.81,
+  "OIS": 0.28973038647503024,
+  "n_images": 1124,
+  "has_probs": true,
+  "missing_preds": 0,
+  "confusion_tol": [
+    [
+      238265724,
+      6226508
+    ],
+    [
+      10874334,
+      3603034
+    ]
+  ],
+  "tol": 2,
+  "method": "classical_blackhat_pre_flatten",
+  "dataset": "crack500"
+}

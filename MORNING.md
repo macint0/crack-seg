@@ -1,4 +1,4 @@
-# Morning report - Tue 01 Dec 07:29
+# Morning report - Tue 01 Dec 07:31
 
 ## Jobs
 - **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
@@ -163,8 +163,8 @@
 - low10_synthpre (pretrain on 3000 renders -> fine-tune on 10 % real): test F1 .802/.830/.763 vs low10 .800/.872/.654 and low10_synth .807/.879/.755 -> synthetic pretraining helps CFD hairlines (+.11) like online pasting, but costs DeepCrack (-.04).
 - Stopped at 07:10 as asked. NOT run yet: the 5-run U-Net preprocessing ablation (pre_flatten/median/bilateral/clahe/all) - first in tonight's queue. Incident at the end: after the last job the runner lost track of the live L4 and kept requesting new VMs (refused); I unassigned the orphaned L4 manually (it billed ~10 min idle). Runner fix needed before tonight. Night 1 used ~21 CU (200 -> 179.2); L4s were needed after T4s ran out at 23:00.
 - Runner fixed (1 Dec, daytime): liveness needs 2 consecutive successful listings without the session; before provisioning it clears the stale record and unassigns any VM it created that is still assigned; 'Aborted.' from colab new (name conflict) -> stop + retry. Helper: scripts/colab/assignments.py (list / unassign / cleanup).
+- Decision 1 Dec: no Focal+Dice repeat of (c); Dice+BCE stays the ladder's loss (Focal+Dice reported as the alternative loss in (b)).
 
 ## What I need from you tonight
 - [ ] Night 2 queue is ready (queue/night2.txt, 12 runs, ~5 h on L4 / ~12 CU): 5 U-Net preprocessing-ablation runs, then the seed repeats you approved ((b) vs (c) seeds 1-2, renderer v2 seeds 0-2). To start it tonight, just tell Claude 'start night 2'.
-- [ ] Still open: repeat (c) on Focal+Dice too? (best loss on all 3 test sets, small single-seed margins) - yes/no
 - [ ] Skim results/cases/compare_*.png and results/synth/samples_*.png when you have a minute.

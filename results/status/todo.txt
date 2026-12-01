@@ -1,3 +1,2 @@
 ﻿Night 2 queue is ready (queue/night2.txt, 12 runs, ~5 h on L4 / ~12 CU): 5 U-Net preprocessing-ablation runs, then the seed repeats you approved ((b) vs (c) seeds 1-2, renderer v2 seeds 0-2). To start it tonight, just tell Claude 'start night 2'.
-Still open: repeat (c) on Focal+Dice too? (best loss on all 3 test sets, small single-seed margins) - yes/no
 Skim results/cases/compare_*.png and results/synth/samples_*.png when you have a minute.

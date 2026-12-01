@@ -28,3 +28,13 @@ low10_synthpre (pretrain on 3000 renders -> fine-tune on 10 % real): test F1 .80
 Stopped at 07:10 as asked. NOT run yet: the 5-run U-Net preprocessing ablation (pre_flatten/median/bilateral/clahe/all) - first in tonight's queue. Incident at the end: after the last job the runner lost track of the live L4 and kept requesting new VMs (refused); I unassigned the orphaned L4 manually (it billed ~10 min idle). Runner fix needed before tonight. Night 1 used ~21 CU (200 -> 179.2); L4s were needed after T4s ran out at 23:00.
 Runner fixed (1 Dec, daytime): liveness needs 2 consecutive successful listings without the session; before provisioning it clears the stale record and unassigns any VM it created that is still assigned; 'Aborted.' from colab new (name conflict) -> stop + retry. Helper: scripts/colab/assignments.py (list / unassign / cleanup).
 Decision 1 Dec: no Focal+Dice repeat of (c); Dice+BCE stays the ladder's loss (Focal+Dice reported as the alternative loss in (b)).
+Night 2 - pre_flatten (U-Net (b) + median-41 flattening): test F1 .796/.850/.777 vs (b) .811/.886/.804 -> flattening hurts the U-Net too, consistent with the classical ablation.
+Night 2 - pre_median (U-Net (b) + median 3x3 denoise): val ODS 0.865, test F1 0.812/0.887/0.808 vs (b) .811/.886/.804
+Night 2 - pre_bilateral (U-Net (b) + bilateral denoise): val ODS 0.862, test F1 0.812/0.893/0.784 vs (b) .811/.886/.804
+Night 2 - pre_clahe (U-Net (b) + CLAHE): val ODS 0.856, test F1 0.807/0.884/0.735 vs (b) .811/.886/.804
+CLAHE is the clearest classical-vs-learned contrast: classical black-hat CFD F1 .62 -> .76 with CLAHE, U-Net (b) CFD .804 -> .735 with CLAHE. Learned features already normalise contrast; CLAHE amplifies texture/noise and shifts the input distribution for unseen data.
+Night 2 - pre_all (flatten+median+CLAHE): val ODS 0.846, test F1 0.792/0.884/0.782. U-Net preprocessing ablation complete: no stage helps the U-Net; flattening and CLAHE hurt cross-dataset; median/bilateral neutral.
+Night 2 - b_dicebce_s1: val ODS 0.865, test F1 0.814/0.901/0.809 (seed 0: .811/.886/.804)
+Night 2 - b_dicebce_s2: val ODS 0.866, test F1 0.814/0.894/0.818
+Night 2 incident 04:22: c_synth_s1 killed (exit 137, out of RAM) - 6 dataloader workers each cache the train set (~1.3 GB) and a standard T4 VM has ~12.7 GB (night 1 ran these on an L4). Synth jobs switched to 3 workers; attempt 2 had already relaunched with 6 so it is expected to OOM again; attempt 3 uses 3 workers.
+04:32: switched the remaining synthetic jobs from T4 to L4 (CPU-bound rendering: ~110 s/epoch on T4's 2 vCPU vs ~21 s on L4 - faster AND cheaper overall). c_synth_s1 resumes from its mirrored checkpoint (~epoch 7).

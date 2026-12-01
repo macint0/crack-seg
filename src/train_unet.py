@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import random
 import tarfile
@@ -153,6 +154,16 @@ def main(argv=None):
             train_pairs = pairs_in_dir(sdir)
             print(f"synthetic-only training: {len(train_pairs)} procedural images from {sdir}")
         synth_fn = build_synth_fn(args.synth_version) if args.synth_p > 0 else None
+        # each dataloader worker caches its own copy of the decoded train set (~1.3 GB for Crack500):
+        # cap workers by RAM so 6 workers on a 12.7 GB T4 VM can't get OOM-killed (seen 2 Dec, exit 137)
+        try:
+            ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+            cap = max(1, int((ram_gb - 4) / 2.0))
+            if args.workers > cap:
+                print(f"workers {args.workers} -> {cap} (RAM {ram_gb:.0f} GB)")
+                args.workers = cap
+        except (ValueError, OSError, AttributeError):
+            pass
         train_ds = CrackDataset(train_pairs, train=True, crop=args.crop, pre=pre, aug=aug, synth_fn=synth_fn, synth_p=args.synth_p)
         val_ds = CrackDataset(val_pairs, train=False, pre=pre)
         loader = DataLoader(train_ds, batch_size=args.bs, shuffle=True, num_workers=args.workers, drop_last=True,

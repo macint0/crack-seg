@@ -1,44 +1,116 @@
 {
   "jobs": {
     "pre_flatten": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0 --workers 4",
+      "started": "2026-12-01 20:25:55",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 14:30:28",
+        "epoch": 59,
+        "epochs": 60,
+        "best": 0.8513108612787321
+      },
+      "finished": "2026-12-01 21:32:58"
     },
     "pre_median": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0 --workers 4",
+      "started": "2026-12-01 21:33:06",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 15:37:32",
+        "epoch": 50,
+        "epochs": 60,
+        "best": 0.8653734657269083
+      },
+      "finished": "2026-12-01 22:40:00"
     },
     "pre_bilateral": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0 --workers 4",
+      "started": "2026-12-01 22:40:08",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 16:45:57",
+        "epoch": 42,
+        "epochs": 60,
+        "best": 0.8618215507981914
+      },
+      "finished": "2026-12-01 23:49:05"
     },
     "pre_clahe": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1 --workers 4",
+      "started": "2026-12-01 23:49:12",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 17:49:34",
+        "epoch": 59,
+        "epochs": 60,
+        "best": 0.8559663873597982
+      },
+      "finished": "2026-12-02 00:52:06"
     },
     "pre_all": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre default --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre default --workers 4",
+      "started": "2026-12-02 00:52:22",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 18:57:24",
+        "epoch": 47,
+        "epochs": 60,
+        "best": 0.8460238446019428
+      },
+      "finished": "2026-12-02 01:59:44"
     },
     "b_dicebce_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 1 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 1 --workers 4",
+      "started": "2026-12-02 01:59:52",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 19:59:06",
+        "epoch": 54,
+        "epochs": 60,
+        "best": 0.8652003899773865
+      },
+      "finished": "2026-12-02 03:02:04"
     },
     "b_dicebce_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 2 --workers 4"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 2 --workers 4",
+      "started": "2026-12-02 03:02:12",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-01 21:02:37",
+        "epoch": 51,
+        "epochs": 60,
+        "best": 0.865574126277357
+      },
+      "finished": "2026-12-02 04:04:51"
     },
     "c_synth_s1": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 1 --workers 6"
+      "state": "running",
+      "attempts": 1,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 1 --workers 6",
+      "started": "2026-12-02 04:05:00",
+      "status": {
+        "state": "training",
+        "updated": "2026-12-01 21:27:09",
+        "epoch": 7,
+        "epochs": 60,
+        "best": 0.8510401712105569
+      },
+      "last_error": "poch=2 loss=0.5913 lr=0.0003 train_s=118.6786 val_f1=0.8374 val_precision=0.8068 val_recall=0.8703 val_miou=0.8041 val_ODS=0.8384 val_OIS=0.8322 best=True\nepoch=3 loss=0.5247 lr=0.0003 train_s=103.9083 val_f1=0.8313 val_precision=0.8006 val_recall=0.8644 val_miou=0.7997 val_ODS=0.8316 val_OIS=0.8244\nepoch=4 loss=0.4928 lr=0.0003 train_s=103.3695 val_f1=0.7965 val_precision=0.7113 val_recall=0.9050 val_miou=0.7749 val_ODS=0.8225 val_OIS=0.8151\nepoch=5 loss=0.4648 lr=0.0003 train_s=104.6472 val_f1=0.8347 val_precision=0.8291 val_recall=0.8404 val_miou=0.8045 val_ODS=0.8347 val_OIS=0.8276\nKilled\n"
     },
     "c_synth_s2": {
       "state": "pending",
@@ -75,6 +147,11 @@
     "c_synthv2_s1",
     "c_synthv2_s2"
   ],
-  "vm_ready": false,
-  "updated": "2026-12-01 07:29:30"
+  "vm_ready": true,
+  "updated": "2026-12-02 04:41:36",
+  "our_endpoints": [
+    "gpu-t4-s-usw1b1-20vy7s8k55fcu",
+    "gpu-t4-s-usw1b1-3ajjwn13bqvdw"
+  ],
+  "vm": "T4"
 }

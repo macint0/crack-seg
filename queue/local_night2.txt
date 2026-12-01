@@ -1,0 +1,2 @@
+# Night 2 local queue: only the end-of-night wrap-up (evaluate everything, case grids, MORNING.md, push).
+wrapup2       scripts.night_wrapup --queue night2 --deadline 07:00

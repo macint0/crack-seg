@@ -1,3 +1,4 @@
-﻿Skim the synthetic samples: results/synth/samples_procedural.png and samples_pasted.png (realistic enough?)
-Decide: Focal+Dice beat Dice+BCE on all 3 test sets (small margins, 1 seed). Tonight's (c)/ablation runs use Dice+BCE for consistency. Want (c) repeated on Focal+Dice tonight (~25 min/run on L4)? Reply yes/no.
-Recommend (needs your OK): move seed repeats forward to tonight - (b) vs (c) x 3 seeds each (+ v2 renderer variant), ~25 min/run on L4, ~8 CU total. Needed before claiming anything about the synthetic generator.
+﻿Decide: seed repeats for the synthetic-crack claim - (b) vs (c) x 3 seeds each (+ renderer v2), ~25 min/run on L4, ~8 CU. Recommended: the single-seed synthetic effect flips sign between data levels.
+Decide: also repeat (c) on Focal+Dice (best loss on all 3 test sets)? yes/no
+Default plan tonight unless you say otherwise: U-Net preprocessing ablation (5 runs, not run last night), then the seed repeats if you OK them.
+Skim results/synth/samples_procedural.png + samples_pasted.png and results/cases/compare_*.png (realistic? interesting failures?)

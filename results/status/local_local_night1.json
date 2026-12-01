@@ -37,8 +37,9 @@
     "finished": "2026-12-01 02:16:23"
   },
   "wrapup": {
-    "state": "running",
+    "state": "done",
     "attempts": 0,
-    "started": "2026-12-01 02:16:23"
+    "started": "2026-12-01 02:16:23",
+    "finished": "2026-12-01 07:15:50"
   }
 }

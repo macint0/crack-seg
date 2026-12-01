@@ -1,9 +1,9 @@
-# Morning report - Tue 01 Dec 07:14
+# Morning report - Tue 01 Dec 07:18
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
 - **failed:** none
-- **still queued / running:** pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, wrapup
+- **still queued / running:** pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all
 
 ## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)
 
@@ -160,8 +160,11 @@
 - Low-data 25%: test F1 C500/DeepCrack/CFD low25 .809/.897/.782 vs low25_synth .814/.876/.749 -> synth HURT cross-dataset at 25% (vs helped at 100%). Only the small in-domain gain (+.005) is consistent. Single-seed differences of +-.02-.03 (CFD has 118 images) may be noise -> synthetic benefit is NOT established yet.
 - Low-data 10%: low10 .800/.872/.654 vs low10_synth .807/.879/.755 (CFD +.10). Synth effect on cross-dataset F1 across data levels: +.02 (100%), -.03 (25%), +.10 (10%) -> inconsistent with 1 seed; consistent: small in-domain gain (+.005-.007) and high CFD variance. Seed repeats needed.
 - synth_only (3000 procedural renders, zero real images; best by real val at epoch 1, val ODS then falls as it overfits the render domain): test F1 C500 .369 / DeepCrack .748 / CFD .580 - close to the tuned classical chain (.40/.79/.62), far below real data. Quantifies the synthetic->real gap; background realism is the likely lever.
+- low10_synthpre (pretrain on 3000 renders -> fine-tune on 10 % real): test F1 .802/.830/.763 vs low10 .800/.872/.654 and low10_synth .807/.879/.755 -> synthetic pretraining helps CFD hairlines (+.11) like online pasting, but costs DeepCrack (-.04).
+- Stopped at 07:10 as asked. NOT run yet: the 5-run U-Net preprocessing ablation (pre_flatten/median/bilateral/clahe/all) - first in tonight's queue. Incident at the end: after the last job the runner lost track of the live L4 and kept requesting new VMs (refused); I unassigned the orphaned L4 manually (it billed ~10 min idle). Runner fix needed before tonight. Night 1 used ~21 CU (200 -> 179.2); L4s were needed after T4s ran out at 23:00.
 
 ## What I need from you tonight
-- [ ] Skim the synthetic samples: results/synth/samples_procedural.png and samples_pasted.png (realistic enough?)
-- [ ] Decide: Focal+Dice beat Dice+BCE on all 3 test sets (small margins, 1 seed). Tonight's (c)/ablation runs use Dice+BCE for consistency. Want (c) repeated on Focal+Dice tonight (~25 min/run on L4)? Reply yes/no.
-- [ ] Recommend (needs your OK): move seed repeats forward to tonight - (b) vs (c) x 3 seeds each (+ v2 renderer variant), ~25 min/run on L4, ~8 CU total. Needed before claiming anything about the synthetic generator.
+- [ ] Decide: seed repeats for the synthetic-crack claim - (b) vs (c) x 3 seeds each (+ renderer v2), ~25 min/run on L4, ~8 CU. Recommended: the single-seed synthetic effect flips sign between data levels.
+- [ ] Decide: also repeat (c) on Focal+Dice (best loss on all 3 test sets)? yes/no
+- [ ] Default plan tonight unless you say otherwise: U-Net preprocessing ablation (5 runs, not run last night), then the seed repeats if you OK them.
+- [ ] Skim results/synth/samples_procedural.png + samples_pasted.png and results/cases/compare_*.png (realistic? interesting failures?)

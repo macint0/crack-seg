@@ -1,4 +1,4 @@
-# Local queue `local_night1` (updated 2026-12-01 02:16:23)
+# Local queue `local_night1` (updated 2026-12-01 07:15:50)
 
 | job | state | attempts | started | finished |
 |---|---|---|---|---|
@@ -8,4 +8,4 @@
 | gp_s1_apply | done | 0 | 2026-12-01 00:43:08 | 2026-12-01 00:43:59 |
 | gp_s2 | done | 0 | 2026-12-01 00:43:59 | 2026-12-01 02:15:36 |
 | gp_s2_apply | done | 0 | 2026-12-01 02:15:36 | 2026-12-01 02:16:23 |
-| wrapup | running | 0 | 2026-12-01 02:16:23 | - |
+| wrapup | done | 0 | 2026-12-01 02:16:23 | 2026-12-01 07:15:50 |

@@ -1,4 +1,4 @@
-"""Success / failure case analysis.
+﻿"""Success / failure case analysis.
 
     python -m src.cases                          # every evaluated method
     python -m src.cases --methods b_dicebce sam3_crack classical_frangi --compare
@@ -74,7 +74,7 @@ def image_tags(img: np.ndarray, gt: np.ndarray) -> dict:
 def tag_dataset(ds: str, split: str = "test") -> pd.DataFrame:
     path = OUT / f"tags_{ds}.csv"
     if path.exists():
-        return pd.read_csv(path)
+        return pd.read_csv(path, dtype={"id": str})
     rows = []
     for ip, mp in list_pairs(ds, split):
         img, gt = load_pair(ip, mp)
@@ -139,7 +139,7 @@ def best_worst(method: str, ds: str, k: int = 3, n_cand: int = 8):
     per_path = RESULTS / "runs" / method / f"per_image_{ds}.csv"
     if not per_path.exists():
         return
-    per = pd.read_csv(per_path)
+    per = pd.read_csv(per_path, dtype={"id": str})
     per = per[per.gt_frac > 0.002]   # ignore near-empty labels when ranking
     per = per.sort_values("f1", ascending=False)
     tags = tags_for(ds)
@@ -175,7 +175,7 @@ def compare(methods: list[str], ds: str, n: int = 6, seed: int = 0):
     for m in methods:
         p = RESULTS / "runs" / m / f"per_image_{ds}.csv"
         if p.exists():
-            f1[m] = pd.read_csv(p).set_index("id").f1
+            f1[m] = pd.read_csv(p, dtype={"id": str}).set_index("id").f1
     if len(f1) < 2:
         return
     df = pd.DataFrame(f1).dropna()

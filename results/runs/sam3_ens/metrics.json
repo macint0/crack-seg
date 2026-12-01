@@ -1,0 +1,49 @@
+{
+  "run": "sam3_ens",
+  "prompts": [
+    "crack",
+    "concrete crack",
+    "pavement crack"
+  ],
+  "test": {
+    "crack500": {
+      "threshold": 0.5,
+      "precision": 0.8544560170452825,
+      "recall": 0.46711487889235115,
+      "f1": 0.6040222588857362,
+      "miou": 0.6591428091040512,
+      "iou_crack": 0.35914834364810044,
+      "ODS": 0.6847552666804138,
+      "ODS_thr": 0.34,
+      "OIS": 0.7373578077851416,
+      "n_images": 1124,
+      "images_without_instances": 322
+    },
+    "deepcrack": {
+      "threshold": 0.5,
+      "precision": 0.9351849290938513,
+      "recall": 0.9245974933983362,
+      "f1": 0.9298610749803534,
+      "miou": 0.860086787542337,
+      "iou_crack": 0.7341559948419458,
+      "ODS": 0.9385858866366695,
+      "ODS_thr": 0.44,
+      "OIS": 0.9531375342094524,
+      "n_images": 237,
+      "images_without_instances": 2
+    },
+    "cfd": {
+      "threshold": 0.5,
+      "precision": 0.8655869808599271,
+      "recall": 0.864810420472199,
+      "f1": 0.8651985264153288,
+      "miou": 0.7151284403035665,
+      "iou_crack": 0.4468472230507666,
+      "ODS": 0.8890296367717467,
+      "ODS_thr": 0.34,
+      "OIS": 0.918289322139828,
+      "n_images": 118,
+      "images_without_instances": 1
+    }
+  }
+}

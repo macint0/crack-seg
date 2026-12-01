@@ -1,0 +1,15 @@
+{
+  "name": "sam3_crack",
+  "out": "/content/runs",
+  "weights": "/content/weights/sam3",
+  "prompts": [
+    "crack"
+  ],
+  "datasets": "crack500/test,deepcrack/test,cfd/test",
+  "limit": 0,
+  "tol": 2,
+  "debug": false,
+  "method": "sam3_zeroshot",
+  "transformers": "5.22.1",
+  "gpu": "NVIDIA L4"
+}

@@ -1,4 +1,4 @@
-# Colab queue `night1`  (updated 2026-12-01 03:49:50)
+# Colab queue `night1`  (updated 2026-12-01 07:01:28)
 
 VM: L4
 
@@ -12,18 +12,18 @@ VM: L4
 | ctrl_noaug | done | 0 | 36/60 | 0.8614 | 2026-12-01 01:05:21 | 2026-12-01 01:33:16 |
 | c_synth | done | 0 | 41/60 | 0.8633 | 2026-12-01 01:34:21 | 2026-12-01 02:42:56 |
 | c_synth_noaug | done | 0 | 58/60 | 0.8613 | 2026-12-01 02:48:02 | 2026-12-01 03:48:26 |
-| sam3_crack | pending | 0 | - | - | - | - |
-| sam3_ens | pending | 0 | - | - | - | - |
-| low25 | pending | 0 | - | - | - | - |
-| low25_synth | pending | 0 | - | - | - | - |
-| low10 | pending | 0 | - | - | - | - |
-| low10_synth | pending | 0 | - | - | - | - |
-| synth_only | pending | 0 | - | - | - | - |
-| low10_synthpre | pending | 0 | - | - | - | - |
+| sam3_crack | done | 0 | 1479/1479 | - | 2026-12-01 04:13:59 | 2026-12-01 04:27:52 |
+| sam3_ens | done | 0 | 1479/1479 | - | 2026-12-01 04:28:05 | 2026-12-01 05:01:22 |
+| low25 | done | 0 | 43/60 | 0.8595 | 2026-12-01 05:01:27 | 2026-12-01 05:17:53 |
+| low25_synth | done | 0 | 58/60 | 0.8609 | 2026-12-01 05:18:32 | 2026-12-01 05:37:48 |
+| low10 | done | 0 | 55/60 | 0.8504 | 2026-12-01 05:37:53 | 2026-12-01 05:53:35 |
+| low10_synth | done | 0 | 59/60 | 0.8497 | 2026-12-01 05:53:41 | 2026-12-01 06:09:50 |
+| synth_only | done | 0 | 2/60 | 0.3419 | 2026-12-01 06:10:08 | 2026-12-01 06:46:40 |
+| low10_synthpre | done | 0 | 56/60 | 0.8487 | 2026-12-01 06:46:45 | 2026-12-01 07:01:17 |
 | pre_flatten | pending | 0 | - | - | - | - |
 | pre_median | pending | 0 | - | - | - | - |
 | pre_bilateral | pending | 0 | - | - | - | - |
 | pre_clahe | pending | 0 | - | - | - | - |
 | pre_all | pending | 0 | - | - | - | - |
 
-Next up: sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all
+Next up: pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all

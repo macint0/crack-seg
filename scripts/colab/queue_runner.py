@@ -115,18 +115,75 @@ def save_state(st):
 
 
 # ------------------------------------------------------------------ VM lifecycle
-def session_alive(session):
+CLI_PY = Path.home() / ".local/share/uv/tools/google-colab-cli/bin/python"
+
+
+def _listing(session):
+    """(ok, alive, endpoint) from `colab sessions`; ok=False if the CLI call itself failed."""
     p = colab("sessions", timeout=120)
-    return p.returncode == 0 and any(l.strip().startswith(f"[{session}]") for l in p.stdout.splitlines())
+    if p.returncode != 0:
+        return False, False, None
+    for l in p.stdout.splitlines():
+        l = l.strip()
+        if l.startswith(f"[{session}]"):
+            parts = l.split()
+            return True, True, parts[1] if len(parts) > 1 else None
+    return True, False, None
 
 
-def provision(session, gpus):
+def session_alive(session):
+    """Dead only if two successful listings, 20 s apart, both lack the session (1 Dec: a single
+    listing gave a false 'dead' while the VM was alive, and the runner started provisioning)."""
+    misses = 0
+    for _ in range(4):
+        ok, alive, _ = _listing(session)
+        if ok and alive:
+            return True
+        if ok:
+            misses += 1
+            if misses >= 2:
+                return False
+        time.sleep(20)
+    return False
+
+
+def assignments_cmd(*args):
+    try:
+        p = subprocess.run([str(CLI_PY), str(REPO / "scripts" / "colab" / "assignments.py"), *args],
+                           capture_output=True, text=True, timeout=180)
+        return json.loads([l for l in p.stdout.splitlines() if l.strip().startswith(("[", "{"))][-1])
+    except Exception as e:
+        log(f"  assignments helper failed: {e!r}")
+        return None
+
+
+def cleanup_orphans(st, session):
+    """Before provisioning: drop the stale local record and unassign any VM THIS runner created that is
+    still assigned (it would keep billing). VMs the user started elsewhere are never touched."""
+    colab("stop", "-s", session, timeout=180)
+    ours = set(st.get("our_endpoints", []))
+    listed = assignments_cmd("list") or []
+    for a in listed:
+        if a.get("endpoint") in ours:
+            assignments_cmd("unassign", a["endpoint"])
+            log(f"  unassigned orphaned VM {a['endpoint']} ({a.get('accelerator')})")
+
+
+def provision(session, gpus, st=None):
+    if st is not None:
+        cleanup_orphans(st, session)
     t0, wait = time.time(), 60
     while time.time() - t0 < PROVISION_GIVEUP_S:
         for g in gpus:
             p = colab("new", "-s", session, "--gpu", g, timeout=400)
+            if "Aborted" in p.stdout:        # name conflict prompt (no TTY): clear the record and retry once
+                colab("stop", "-s", session, timeout=180)
+                p = colab("new", "-s", session, "--gpu", g, timeout=400)
             if "READY" in p.stdout or session_alive(session):
-                log(f"provisioned {g} VM as '{session}'")
+                _, _, ep = _listing(session)
+                if st is not None and ep:
+                    st.setdefault("our_endpoints", []).append(ep)
+                log(f"provisioned {g} VM as '{session}' ({ep})")
                 return g
             log(f"  {g} unavailable ({p.stdout.strip().splitlines()[-1][:120] if p.stdout.strip() else p.returncode})")
         log(f"  no GPU free, retrying in {wait}s")
@@ -179,7 +236,7 @@ def ensure_vm(st, session, gpus):
             save_state(st)
             return
         colab("stop", "-s", session, timeout=120)
-    st["vm"] = provision(session, gpus)
+    st["vm"] = provision(session, gpus, st)
     bootstrap(session)
     st["vm_ready"] = True
     save_state(st)
@@ -533,9 +590,11 @@ def main():
                 save_state(st)
                 time.sleep(60)
     finally:
-        if not args.keep and session_alive(args.session):
-            colab("stop", "-s", args.session, timeout=120)
-            log("VM stopped")
+        if not args.keep:
+            if session_alive(args.session):
+                colab("stop", "-s", args.session, timeout=120)
+                log("VM stopped")
+            cleanup_orphans(st, args.session)
         save_state(st)
     done = [n for n in st["order"] if st["jobs"][n]["state"] == "done"]
     failed = [n for n in st["order"] if st["jobs"][n]["state"] == "failed"]

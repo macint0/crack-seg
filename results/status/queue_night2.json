@@ -1,0 +1,80 @@
+{
+  "jobs": {
+    "pre_flatten": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0 --workers 4"
+    },
+    "pre_median": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0 --workers 4"
+    },
+    "pre_bilateral": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0 --workers 4"
+    },
+    "pre_clahe": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1 --workers 4"
+    },
+    "pre_all": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre default --workers 4"
+    },
+    "b_dicebce_s1": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 1 --workers 4"
+    },
+    "b_dicebce_s2": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --seed 2 --workers 4"
+    },
+    "c_synth_s1": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 1 --workers 6"
+    },
+    "c_synth_s2": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 2 --workers 6"
+    },
+    "c_synthv2_s0": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 0 --workers 6"
+    },
+    "c_synthv2_s1": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 1 --workers 6"
+    },
+    "c_synthv2_s2": {
+      "state": "pending",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 2 --workers 6"
+    }
+  },
+  "order": [
+    "pre_flatten",
+    "pre_median",
+    "pre_bilateral",
+    "pre_clahe",
+    "pre_all",
+    "b_dicebce_s1",
+    "b_dicebce_s2",
+    "c_synth_s1",
+    "c_synth_s2",
+    "c_synthv2_s0",
+    "c_synthv2_s1",
+    "c_synthv2_s2"
+  ],
+  "vm_ready": false,
+  "updated": "2026-12-01 07:29:30"
+}

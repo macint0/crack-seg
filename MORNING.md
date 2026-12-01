@@ -1,9 +1,9 @@
-# Morning report - Tue 01 Dec 07:18
+# Morning report - Tue 01 Dec 07:29
 
 ## Jobs
 - **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
 - **failed:** none
-- **still queued / running:** pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all
+- **still queued / running:** pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2
 
 ## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)
 
@@ -162,9 +162,9 @@
 - synth_only (3000 procedural renders, zero real images; best by real val at epoch 1, val ODS then falls as it overfits the render domain): test F1 C500 .369 / DeepCrack .748 / CFD .580 - close to the tuned classical chain (.40/.79/.62), far below real data. Quantifies the synthetic->real gap; background realism is the likely lever.
 - low10_synthpre (pretrain on 3000 renders -> fine-tune on 10 % real): test F1 .802/.830/.763 vs low10 .800/.872/.654 and low10_synth .807/.879/.755 -> synthetic pretraining helps CFD hairlines (+.11) like online pasting, but costs DeepCrack (-.04).
 - Stopped at 07:10 as asked. NOT run yet: the 5-run U-Net preprocessing ablation (pre_flatten/median/bilateral/clahe/all) - first in tonight's queue. Incident at the end: after the last job the runner lost track of the live L4 and kept requesting new VMs (refused); I unassigned the orphaned L4 manually (it billed ~10 min idle). Runner fix needed before tonight. Night 1 used ~21 CU (200 -> 179.2); L4s were needed after T4s ran out at 23:00.
+- Runner fixed (1 Dec, daytime): liveness needs 2 consecutive successful listings without the session; before provisioning it clears the stale record and unassigns any VM it created that is still assigned; 'Aborted.' from colab new (name conflict) -> stop + retry. Helper: scripts/colab/assignments.py (list / unassign / cleanup).
 
 ## What I need from you tonight
-- [ ] Decide: seed repeats for the synthetic-crack claim - (b) vs (c) x 3 seeds each (+ renderer v2), ~25 min/run on L4, ~8 CU. Recommended: the single-seed synthetic effect flips sign between data levels.
-- [ ] Decide: also repeat (c) on Focal+Dice (best loss on all 3 test sets)? yes/no
-- [ ] Default plan tonight unless you say otherwise: U-Net preprocessing ablation (5 runs, not run last night), then the seed repeats if you OK them.
-- [ ] Skim results/synth/samples_procedural.png + samples_pasted.png and results/cases/compare_*.png (realistic? interesting failures?)
+- [ ] Night 2 queue is ready (queue/night2.txt, 12 runs, ~5 h on L4 / ~12 CU): 5 U-Net preprocessing-ablation runs, then the seed repeats you approved ((b) vs (c) seeds 1-2, renderer v2 seeds 0-2). To start it tonight, just tell Claude 'start night 2'.
+- [ ] Still open: repeat (c) on Focal+Dice too? (best loss on all 3 test sets, small single-seed margins) - yes/no
+- [ ] Skim results/cases/compare_*.png and results/synth/samples_*.png when you have a minute.

@@ -112,31 +112,6 @@
       },
       "finished": "2026-12-01 03:48:26"
     },
-    "pre_flatten": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0"
-    },
-    "pre_median": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0"
-    },
-    "pre_bilateral": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0"
-    },
-    "pre_clahe": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1"
-    },
-    "pre_all": {
-      "state": "pending",
-      "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --pre default"
-    },
     "sam3_crack": {
       "state": "done",
       "attempts": 0,
@@ -266,12 +241,7 @@
     "low10",
     "low10_synth",
     "synth_only",
-    "low10_synthpre",
-    "pre_flatten",
-    "pre_median",
-    "pre_bilateral",
-    "pre_clahe",
-    "pre_all"
+    "low10_synthpre"
   ],
   "vm_ready": true,
   "updated": "2026-12-01 07:01:28",

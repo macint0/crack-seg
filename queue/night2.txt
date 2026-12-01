@@ -1,0 +1,19 @@
+# Night 2 (Dec 1). Runner: wsl -d Ubuntu -- python3 scripts/colab/queue_runner.py queue/night2.txt
+# name               module + args (runner appends --name <name> --out /content/runs)
+
+# 1) U-Net preprocessing ablation on the (b) config (did not run on night 1). b_dicebce = 'no preprocessing'.
+pre_flatten          src.train_unet --arch resnet34 --loss dice_bce --pre flatten=median,denoise=none,clahe=0 --workers 4
+pre_median           src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=median,clahe=0 --workers 4
+pre_bilateral        src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=bilateral,clahe=0 --workers 4
+pre_clahe            src.train_unet --arch resnet34 --loss dice_bce --pre flatten=none,denoise=none,clahe=1 --workers 4
+pre_all              src.train_unet --arch resnet34 --loss dice_bce --pre default --workers 4
+
+# 2) Seed repeats for the synthetic-crack claim (approved 1 Dec). Seed 0 = b_dicebce / c_synth from night 1.
+b_dicebce_s1         src.train_unet --arch resnet34 --loss dice_bce --seed 1 --workers 4
+b_dicebce_s2         src.train_unet --arch resnet34 --loss dice_bce --seed 2 --workers 4
+c_synth_s1           src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 1 --workers 6
+c_synth_s2           src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 2 --workers 6
+# renderer v2 (blur the crack's shading multiplier only; no local noise band)
+c_synthv2_s0         src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 0 --workers 6
+c_synthv2_s1         src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 1 --workers 6
+c_synthv2_s2         src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 2 --workers 6

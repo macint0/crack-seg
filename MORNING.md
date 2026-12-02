@@ -1,9 +1,9 @@
-# Morning report - Wed 02 Dec 08:03
+# Morning report - Wed 02 Dec 20:40
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
 - **failed:** none
-- **still queued / running:** c_synthv2_s0, c_synthv2_s1, c_synthv2_s2
+- **still queued / running:** none
 
 ## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)
 
@@ -19,6 +19,9 @@
 | c_synth_noaug | 0.861 | 0.803 | 0.810 | 0.620 |
 | c_synth_s1 | 0.866 | 0.816 | 0.894 | 0.774 |
 | c_synth_s2 | 0.867 | 0.814 | 0.894 | 0.822 |
+| c_synthv2_s0 | 0.862 | 0.817 | 0.911 | 0.796 |
+| c_synthv2_s1 | 0.866 | 0.818 | 0.866 | 0.823 |
+| c_synthv2_s2 | 0.864 | 0.808 | 0.909 | 0.818 |
 | ctrl_noaug | 0.861 | 0.802 | 0.891 | 0.677 |
 | ctrl_r34_random | 0.859 | 0.812 | 0.882 | 0.702 |
 | low10 | 0.850 | 0.800 | 0.872 | 0.654 |
@@ -35,7 +38,6 @@
 | sam3_ens | - | 0.604 | 0.930 | 0.865 |
 | synth_only | 0.342 | 0.369 | 0.748 | 0.580 |
 
-- c_synthv2_s0: training 53/60 (best val ODS 0.865)
 
 ## DEAP genetic programming
 
@@ -52,12 +54,16 @@
 | sam3_crack | cfd | 0.870 | 0.897 | 0.719 |
 | sam3_ens | cfd | 0.865 | 0.889 | 0.715 |
 | b_focaldice | cfd | 0.829 | 0.829 | 0.703 |
+| c_synthv2_s1 | cfd | 0.823 | 0.829 | 0.713 |
+| c_synth_s2 | cfd | 0.822 | 0.832 | 0.707 |
 | c_synth | cfd | 0.822 | 0.830 | 0.709 |
+| c_synthv2_s2 | cfd | 0.818 | 0.833 | 0.711 |
 | b_dicebce_s2 | cfd | 0.818 | 0.818 | 0.703 |
 | b_dicebce_s1 | cfd | 0.809 | 0.813 | 0.698 |
 | pre_median | cfd | 0.808 | 0.814 | 0.691 |
 | b_dicebce | cfd | 0.804 | 0.804 | 0.698 |
 | a_resnet34 | cfd | 0.803 | 0.811 | 0.702 |
+| c_synthv2_s0 | cfd | 0.796 | 0.832 | 0.692 |
 | pre_bilateral | cfd | 0.784 | 0.785 | 0.686 |
 | pre_all | cfd | 0.782 | 0.796 | 0.696 |
 | low25 | cfd | 0.782 | 0.782 | 0.681 |
@@ -87,10 +93,13 @@
 | gp_s1 | cfd | 0.365 | 0.386 | 0.522 |
 | gp_s0 | cfd | 0.355 | 0.384 | 0.528 |
 | gp_s2 | cfd | 0.229 | 0.425 | 0.505 |
+| c_synthv2_s1 | crack500 | 0.818 | 0.819 | 0.784 |
+| c_synthv2_s0 | crack500 | 0.817 | 0.817 | 0.783 |
 | b_focaldice | crack500 | 0.817 | 0.817 | 0.783 |
 | c_synth_s1 | crack500 | 0.816 | 0.816 | 0.782 |
 | c_synth | crack500 | 0.816 | 0.816 | 0.782 |
 | b_dicebce_s1 | crack500 | 0.814 | 0.815 | 0.782 |
+| c_synth_s2 | crack500 | 0.814 | 0.814 | 0.781 |
 | b_dicebce_s2 | crack500 | 0.814 | 0.815 | 0.781 |
 | low25_synth | crack500 | 0.814 | 0.816 | 0.781 |
 | ctrl_r34_random | crack500 | 0.812 | 0.813 | 0.780 |
@@ -99,6 +108,7 @@
 | b_dicebce | crack500 | 0.811 | 0.811 | 0.779 |
 | a_resnet34 | crack500 | 0.810 | 0.810 | 0.778 |
 | low25 | crack500 | 0.809 | 0.811 | 0.778 |
+| c_synthv2_s2 | crack500 | 0.808 | 0.809 | 0.777 |
 | pre_clahe | crack500 | 0.807 | 0.808 | 0.777 |
 | low10_synth | crack500 | 0.807 | 0.808 | 0.775 |
 | c_synth_noaug | crack500 | 0.803 | 0.803 | 0.774 |
@@ -127,10 +137,13 @@
 | classical_frangi | crack500 | 0.128 | 0.137 | 0.472 |
 | sam3_ens | deepcrack | 0.930 | 0.939 | 0.860 |
 | sam3_crack | deepcrack | 0.929 | 0.939 | 0.860 |
+| c_synthv2_s0 | deepcrack | 0.911 | 0.912 | 0.847 |
+| c_synthv2_s2 | deepcrack | 0.909 | 0.917 | 0.846 |
 | c_synth | deepcrack | 0.903 | 0.906 | 0.841 |
 | b_dicebce_s1 | deepcrack | 0.901 | 0.902 | 0.836 |
 | low25 | deepcrack | 0.897 | 0.901 | 0.822 |
 | b_dicebce_s2 | deepcrack | 0.894 | 0.895 | 0.830 |
+| c_synth_s2 | deepcrack | 0.894 | 0.903 | 0.836 |
 | c_synth_s1 | deepcrack | 0.894 | 0.902 | 0.835 |
 | pre_bilateral | deepcrack | 0.893 | 0.895 | 0.829 |
 | b_focaldice | deepcrack | 0.893 | 0.894 | 0.827 |
@@ -144,6 +157,7 @@
 | low10_synth | deepcrack | 0.879 | 0.893 | 0.815 |
 | low25_synth | deepcrack | 0.876 | 0.889 | 0.818 |
 | low10 | deepcrack | 0.872 | 0.885 | 0.799 |
+| c_synthv2_s1 | deepcrack | 0.866 | 0.894 | 0.814 |
 | pre_flatten | deepcrack | 0.850 | 0.850 | 0.793 |
 | low10_synthpre | deepcrack | 0.830 | 0.864 | 0.770 |
 | c_synth_noaug | deepcrack | 0.810 | 0.870 | 0.771 |
@@ -165,7 +179,7 @@
 | gp_s2 | deepcrack | 0.584 | 0.639 | 0.627 |
 
 ## Compute
-- Colab: Current balance: 163.95 compute units | Usage rate: 0.00/hr
+- Colab: Current balance: 154.96 compute units | Usage rate: 0.00/hr
 
 ## Notes
 - Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.
@@ -213,6 +227,9 @@
 - 06:57: remaining 4 synthetic runs moved to an L4 at a clean job boundary (T4 ran these at ~116 s/epoch). ETA ~08:45. MORNING.md is regenerated after they finish.
 - 3-SEED VERDICT (renderer v1): test F1 mean+-std (b) vs (c): Crack500 .813+-.002 vs .815+-.001 (+.002); DeepCrack .894+-.008 vs .897+-.005 (+.003); CFD .810+-.007 vs .806+-.027 (-.004). No measurable effect - night-1's +.02 was seed luck (b seed 0 was its weakest seed). Only consistent signal: synthetic pasting makes CFD less stable across seeds. v2 renderer seeds pending.
 - Stopped at ~08:00 Dec 2 at the user's request: c_synthv2_s0 interrupted mid-run (its last.pt is mirrored in checkpoints/ and resumes automatically), c_synthv2_s1/s2 not started. Rerun: wsl -d Ubuntu -- python3 scripts/colab/queue_runner.py queue/night2.txt --gpus L4,G4,T4 (finished jobs are skipped).
+- Dec 2 daytime: night-2 finished (12/12). Resume hit 3 launcher snags (Git-Bash path rewrite, colab not on PATH outside a login shell, mirrored-checkpoint upload failed for an unlogged reason -> c_synthv2_s0 retrained from scratch). No L4/G4 free -> all 3 v2 runs on a T4 (~2.4 min/epoch, CPU-bound rendering), ~9 CU total; balance 154.96 CU. Fixes: train_unet re-selects best.pt when resuming without one; runner now logs chunk-upload/reassembly failures.
+- Renderer v2 seeds: c_synthv2_s0 .817/.911/.796, s1 .818/.866/.823, s2 .808/.909/.818 (test F1 C500/DeepCrack/CFD).
+- 3-SEED VERDICT (final; results/tables/seed_repeats.md). F1 at the Crack500-val threshold: no synth effect (b .813/.894/.810, v1 .815/.897/.806, v2 .814/.896/.812). Threshold-free ODS on the UNSEEN datasets does move: DeepCrack b .895+-.007 vs v1 .904+-.002 / v2 .908+-.012; CFD b .812+-.007 vs v1 .821+-.019 / v2 .831+-.002. Reading: synthetic cracks improve how the model ranks crack pixels out of domain (+.01-.02 ODS), but the threshold tuned on Crack500 val doesn't transfer (synth runs are higher-precision/lower-recall on CFD), so the gain disappears at a fixed threshold. n=3 seeds -> report as a consistent trend, not a significant result. v2 (no local noise band) is at least as good as v1, and the most stable on CFD ODS.
 
 ## What I need from you tonight
-- [ ] Nothing blocking. To finish night 2: tell Claude 'resume night 2' (3 renderer-v2 synth runs left, ~75 min on an L4, ~3 CU).
+- [ ] Nothing blocking. Night 2 is complete. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column). Tonight (Dec 3 plan): tell Claude whether to attempt the MixerCSeg rerun on our split (stretch).

@@ -1,1 +1,1 @@
-﻿Nothing blocking. To finish night 2: tell Claude 'resume night 2' (3 renderer-v2 synth runs left, ~75 min on an L4, ~3 CU).
+﻿Nothing blocking. Night 2 is complete. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column). Tonight (Dec 3 plan): tell Claude whether to attempt the MixerCSeg rerun on our split (stretch).

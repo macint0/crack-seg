@@ -84,8 +84,46 @@ def build_table() -> pd.DataFrame:
     md = ["# Results (tolerance 2 px; P/R/F1/mIoU from binary masks, ODS/OIS from score maps)", ""]
     for ds, g in df.groupby("dataset", sort=False):
         md += [f"## {ds}", "", g.drop(columns=["dataset"]).to_markdown(index=False, floatfmt=".4f"), ""]
-    (RESULTS / "tables" / "results_table.md").write_text("\n".join(md))
+    (RESULTS / "tables" / "results_table.md").write_text("\n".join(md), encoding="utf-8")
+    seed_table(df)
     return df
+
+
+# Seed-repeat groups: config -> runs (seed 0, 1, 2). Seed 0 of b/c is the night-1 run without a suffix.
+SEED_GROUPS = {
+    "(b) dice_bce, no synth": ["b_dicebce", "b_dicebce_s1", "b_dicebce_s2"],
+    "(c) synth renderer v1": ["c_synth", "c_synth_s1", "c_synth_s2"],
+    "(c) synth renderer v2": ["c_synthv2_s0", "c_synthv2_s1", "c_synthv2_s2"],
+}
+
+
+def seed_table(df: pd.DataFrame) -> None:
+    """Mean ± std (sample std over seeds) of test F1 / ODS per config -> results/tables/seed_repeats.{csv,md}."""
+    rows = []
+    for label, runs in SEED_GROUPS.items():
+        for ds in df["dataset"].unique():
+            g = df[(df["dataset"] == ds) & df["method"].isin(runs)]
+            if g.empty:
+                continue
+            r = {"config": label, "dataset": ds, "n_seeds": len(g)}
+            for m in ("f1", "ODS", "miou"):
+                r[f"{m}_mean"], r[f"{m}_std"] = g[m].mean(), g[m].std(ddof=1) if len(g) > 1 else float("nan")
+            r["f1_per_seed"] = " / ".join(f"{g.set_index('method').loc[x, 'f1']:.3f}" if x in set(g["method"]) else "-"
+                                          for x in runs)
+            rows.append(r)
+    if not rows:
+        return
+    st = pd.DataFrame(rows)
+    st.to_csv(RESULTS / "tables" / "seed_repeats.csv", index=False)
+    md = ["# Seed repeats (test, tolerance 2 px): mean ± sample std over seeds 0/1/2", ""]
+    for ds, g in st.groupby("dataset", sort=False):
+        md += [f"## {ds}", "", "| config | seeds | F1 | ODS | mIoU | F1 per seed (0 / 1 / 2) |", "|---|---|---|---|---|---|"]
+        for _, r in g.iterrows():
+            md.append(f"| {r['config']} | {r['n_seeds']} | {r['f1_mean']:.3f} ± {r['f1_std']:.3f} | "
+                      f"{r['ODS_mean']:.3f} ± {r['ODS_std']:.3f} | {r['miou_mean']:.3f} ± {r['miou_std']:.3f} | "
+                      f"{r['f1_per_seed']} |")
+        md.append("")
+    (RESULTS / "tables" / "seed_repeats.md").write_text("\n".join(md), encoding="utf-8")
 
 
 def all_methods() -> list[str]:

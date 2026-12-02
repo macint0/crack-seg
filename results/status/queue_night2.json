@@ -128,27 +128,47 @@
       "finished": "2026-12-02 07:34:46"
     },
     "c_synthv2_s0": {
-      "state": "running",
+      "state": "done",
       "attempts": 0,
       "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 0 --workers 6",
       "started": "2026-12-02 07:35:27",
       "status": {
-        "state": "training",
-        "updated": "2026-12-02 01:02:05",
-        "epoch": 52,
+        "state": "done",
+        "updated": "2026-12-02 08:48:23",
+        "epoch": 51,
         "epochs": 60,
-        "best": 0.864842230805644
-      }
+        "best": 0.8624394547134043
+      },
+      "last_error": "FileNotFoundError(2, 'No such file or directory')",
+      "finished": "2026-12-02 15:51:23"
     },
     "c_synthv2_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 1 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 1 --workers 6",
+      "started": "2026-12-02 15:51:29",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-02 11:08:14",
+        "epoch": 41,
+        "epochs": 60,
+        "best": 0.86647291121592
+      },
+      "finished": "2026-12-02 18:10:53"
     },
     "c_synthv2_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 2 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 2 --workers 6",
+      "started": "2026-12-02 18:10:59",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-02 13:32:43",
+        "epoch": 47,
+        "epochs": 60,
+        "best": 0.8641363285168229
+      },
+      "finished": "2026-12-02 20:35:10"
     }
   },
   "order": [
@@ -166,11 +186,12 @@
     "c_synthv2_s2"
   ],
   "vm_ready": true,
-  "updated": "2026-12-02 08:02:50",
+  "updated": "2026-12-02 20:35:18",
   "our_endpoints": [
     "gpu-t4-s-usw1b1-20vy7s8k55fcu",
     "gpu-t4-s-usw1b1-3ajjwn13bqvdw",
-    "gpu-l4-s-ass1b0-gzctr39dtd6z"
+    "gpu-l4-s-ass1b0-gzctr39dtd6z",
+    "gpu-t4-s-ass1c2-16gezytmfjv3g"
   ],
-  "vm": "L4"
+  "vm": "T4"
 }

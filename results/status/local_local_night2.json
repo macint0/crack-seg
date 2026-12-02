@@ -1,7 +1,8 @@
 {
   "wrapup2": {
-    "state": "running",
+    "state": "done",
     "attempts": 0,
-    "started": "2026-12-01 20:24:06"
+    "started": "2026-12-01 20:24:06",
+    "finished": "2026-12-02 07:21:07"
   }
 }

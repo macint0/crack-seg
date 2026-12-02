@@ -114,22 +114,31 @@
       "finished": "2026-12-02 06:56:32"
     },
     "c_synth_s2": {
-      "state": "running",
+      "state": "done",
       "attempts": 0,
       "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 2 --workers 6",
       "started": "2026-12-02 06:59:19",
       "status": {
-        "state": "training",
-        "updated": "2026-12-02 00:15:13",
-        "epoch": 28,
+        "state": "done",
+        "updated": "2026-12-02 00:32:35",
+        "epoch": 59,
         "epochs": 60,
-        "best": 0.8596514444362205
-      }
+        "best": 0.8667738434378333
+      },
+      "finished": "2026-12-02 07:34:46"
     },
     "c_synthv2_s0": {
-      "state": "pending",
+      "state": "running",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 0 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --synth-version 2 --seed 0 --workers 6",
+      "started": "2026-12-02 07:35:27",
+      "status": {
+        "state": "training",
+        "updated": "2026-12-02 01:02:05",
+        "epoch": 52,
+        "epochs": 60,
+        "best": 0.864842230805644
+      }
     },
     "c_synthv2_s1": {
       "state": "pending",
@@ -157,7 +166,7 @@
     "c_synthv2_s2"
   ],
   "vm_ready": true,
-  "updated": "2026-12-02 07:15:59",
+  "updated": "2026-12-02 08:02:50",
   "our_endpoints": [
     "gpu-t4-s-usw1b1-20vy7s8k55fcu",
     "gpu-t4-s-usw1b1-3ajjwn13bqvdw",

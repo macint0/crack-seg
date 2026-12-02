@@ -1,4 +1,4 @@
-# Colab queue `night2`  (updated 2026-12-02 07:15:59)
+# Colab queue `night2`  (updated 2026-12-02 08:02:50)
 
 VM: L4
 
@@ -12,9 +12,9 @@ VM: L4
 | b_dicebce_s1 | done | 0 | 55/60 | 0.8652 | 2026-12-02 01:59:52 | 2026-12-02 03:02:04 |
 | b_dicebce_s2 | done | 0 | 52/60 | 0.8656 | 2026-12-02 03:02:12 | 2026-12-02 04:04:51 |
 | c_synth_s1 | done | 2 | 48/60 | 0.8658 | 2026-12-02 04:05:00 | 2026-12-02 06:56:32 |
-| c_synth_s2 | running | 0 | 29/60 | 0.8597 | 2026-12-02 06:59:19 | - |
-| c_synthv2_s0 | pending | 0 | - | - | - | - |
+| c_synth_s2 | done | 0 | 60/60 | 0.8668 | 2026-12-02 06:59:19 | 2026-12-02 07:34:46 |
+| c_synthv2_s0 | running | 0 | 53/60 | 0.8648 | 2026-12-02 07:35:27 | - |
 | c_synthv2_s1 | pending | 0 | - | - | - | - |
 | c_synthv2_s2 | pending | 0 | - | - | - | - |
 
-Next up: c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2
+Next up: c_synthv2_s0, c_synthv2_s1, c_synthv2_s2

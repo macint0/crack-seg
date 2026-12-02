@@ -1,9 +1,9 @@
-# Morning report - Wed 02 Dec 07:20
+# Morning report - Wed 02 Dec 08:03
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
 - **failed:** none
-- **still queued / running:** c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, wrapup2
+- **still queued / running:** c_synthv2_s0, c_synthv2_s1, c_synthv2_s2
 
 ## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)
 
@@ -18,6 +18,7 @@
 | c_synth | 0.863 | 0.816 | 0.903 | 0.822 |
 | c_synth_noaug | 0.861 | 0.803 | 0.810 | 0.620 |
 | c_synth_s1 | 0.866 | 0.816 | 0.894 | 0.774 |
+| c_synth_s2 | 0.867 | 0.814 | 0.894 | 0.822 |
 | ctrl_noaug | 0.861 | 0.802 | 0.891 | 0.677 |
 | ctrl_r34_random | 0.859 | 0.812 | 0.882 | 0.702 |
 | low10 | 0.850 | 0.800 | 0.872 | 0.654 |
@@ -34,7 +35,7 @@
 | sam3_ens | - | 0.604 | 0.930 | 0.865 |
 | synth_only | 0.342 | 0.369 | 0.748 | 0.580 |
 
-- c_synth_s2: training 29/60 (best val ODS 0.860)
+- c_synthv2_s0: training 53/60 (best val ODS 0.865)
 
 ## DEAP genetic programming
 
@@ -164,7 +165,7 @@
 | gp_s2 | deepcrack | 0.584 | 0.639 | 0.627 |
 
 ## Compute
-- Colab: Current balance: 165.50 compute units | Usage rate: 2.33/hr
+- Colab: Current balance: 163.95 compute units | Usage rate: 0.00/hr
 
 ## Notes
 - Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.
@@ -210,7 +211,8 @@
 - 05:02: c_synth_s1 attempt 3 capped workers 6 -> 4 (14 GB VM) and resumed from epoch 14 - the OOM restarts lost little training. Remaining synthetic seeds run on the T4 (L4/G4 unavailable at 04:34), ETA ~midday; runner prefers L4 if it ever reprovisions.
 - Night 2 - c_synth_s1: val ODS 0.866, test F1 0.816/0.894/0.774
 - 06:57: remaining 4 synthetic runs moved to an L4 at a clean job boundary (T4 ran these at ~116 s/epoch). ETA ~08:45. MORNING.md is regenerated after they finish.
+- 3-SEED VERDICT (renderer v1): test F1 mean+-std (b) vs (c): Crack500 .813+-.002 vs .815+-.001 (+.002); DeepCrack .894+-.008 vs .897+-.005 (+.003); CFD .810+-.007 vs .806+-.027 (-.004). No measurable effect - night-1's +.02 was seed luck (b seed 0 was its weakest seed). Only consistent signal: synthetic pasting makes CFD less stable across seeds. v2 renderer seeds pending.
+- Stopped at ~08:00 Dec 2 at the user's request: c_synthv2_s0 interrupted mid-run (its last.pt is mirrored in checkpoints/ and resumes automatically), c_synthv2_s1/s2 not started. Rerun: wsl -d Ubuntu -- python3 scripts/colab/queue_runner.py queue/night2.txt --gpus L4,G4,T4 (finished jobs are skipped).
 
 ## What I need from you tonight
-- [ ] Night 2 queue is ready (queue/night2.txt, 12 runs, ~5 h on L4 / ~12 CU): 5 U-Net preprocessing-ablation runs, then the seed repeats you approved ((b) vs (c) seeds 1-2, renderer v2 seeds 0-2). To start it tonight, just tell Claude 'start night 2'.
-- [ ] Skim results/cases/compare_*.png and results/synth/samples_*.png when you have a minute.
+- [ ] Nothing blocking. To finish night 2: tell Claude 'resume night 2' (3 renderer-v2 synth runs left, ~75 min on an L4, ~3 CU).

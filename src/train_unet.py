@@ -193,6 +193,11 @@ def main(argv=None):
             scaler.load_state_dict(ck["scaler"])
             start_epoch, best, history = ck["epoch"] + 1, ck["best"], ck["history"]
             print(f"resumed from epoch {start_epoch} (best val ODS {best:.4f})")
+            if not (run / "best.pt").exists():
+                # Resumed on a fresh VM from a mirrored last.pt: the old best weights are gone, so pick the
+                # best among the remaining epochs (otherwise no best.pt may ever be written).
+                print("best.pt missing: re-selecting best over the remaining epochs")
+                best = -1.0
 
         for epoch in range(start_epoch, args.epochs):
             model.train()

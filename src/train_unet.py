@@ -44,8 +44,8 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True, help="run name (folder under --out)")
     ap.add_argument("--out", default=str(CHECKPOINTS), help="run root; point at Google Drive on Colab")
-    ap.add_argument("--arch", default="unet", choices=["unet", "resnet34", "resnet34_rand"])
-    ap.add_argument("--loss", default="bce", choices=["bce", "dice_bce", "focal_dice"])
+    ap.add_argument("--arch", default="unet", choices=["unet", "resnet34", "resnet34_rand", "mixercseg"])
+    ap.add_argument("--loss", default="bce", choices=["bce", "dice_bce", "focal_dice", "mixer_bce_dice"])
     ap.add_argument("--pre", default="none", help="preprocessing spec, see preprocess.parse_config")
     ap.add_argument("--aug", default="default", help="standard augmentation spec, see augment.parse_aug")
     ap.add_argument("--synth-p", type=float, default=0.0, help="prob. of pasting synthetic cracks on a sample")
@@ -53,7 +53,10 @@ def parse_args(argv=None):
     ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--wd", type=float, default=1e-4)
-    ap.add_argument("--crop", type=int, default=320)
+    ap.add_argument("--crop", type=int, default=320, help="train crop; <= 0 = full image (needs --bs 1 if sizes differ)")
+    ap.add_argument("--pad", type=int, default=32, help="eval padding multiple; 1 = none (models that resize internally)")
+    ap.add_argument("--sched", default="cosine", choices=["cosine", "poly"],
+                    help="cosine: warmup + cosine (ours); poly: linear decay to 1e-6, no warmup (MixerCSeg's PolyLR)")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tol", type=int, default=2, help="pixel tolerance for val F1")
@@ -165,7 +168,7 @@ def main(argv=None):
         except (ValueError, OSError, AttributeError):
             pass
         train_ds = CrackDataset(train_pairs, train=True, crop=args.crop, pre=pre, aug=aug, synth_fn=synth_fn, synth_p=args.synth_p)
-        val_ds = CrackDataset(val_pairs, train=False, pre=pre)
+        val_ds = CrackDataset(val_pairs, train=False, pre=pre, pad=args.pad)
         loader = DataLoader(train_ds, batch_size=args.bs, shuffle=True, num_workers=args.workers, drop_last=True,
                             pin_memory=device.type == "cuda", persistent_workers=args.workers > 0,
                             worker_init_fn=_worker_init)
@@ -174,8 +177,12 @@ def main(argv=None):
         warm = min(steps_per_epoch, total // 10)
 
         opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
-        sched = torch.optim.lr_scheduler.LambdaLR(
-            opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm))))
+        if args.sched == "poly":
+            floor = 1e-6 / args.lr
+            sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: max(floor, 1 - s / total))
+        else:
+            sched = torch.optim.lr_scheduler.LambdaLR(
+                opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm))))
         scaler = torch.amp.GradScaler(enabled=dtype == torch.float16)
         loss_fn = get_loss(args.loss)
 
@@ -245,7 +252,7 @@ def main(argv=None):
     # Operating threshold for the binary masks = ODS threshold on the *validation* set (never on test).
     val_pairs = list_pairs("crack500", "val")[: (max(2, args.limit // 4) if args.limit else None)]
     val_eval = aggregate([image_counts(p, g, args.tol, i) for i, p, g in
-                          predict_maps(model, CrackDataset(val_pairs, train=False, pre=pre, cache=False), device, dtype)],
+                          predict_maps(model, CrackDataset(val_pairs, train=False, pre=pre, cache=False, pad=args.pad), device, dtype)],
                          threshold=None)
     thr = val_eval.summary["ODS_thr"]
     print(f"best.pt from epoch {ck['epoch']}: val ODS {val_eval.summary['ODS']:.4f} at threshold {thr:.2f}")
@@ -263,7 +270,7 @@ def main(argv=None):
         out_bin, out_prob = run / "preds" / ds_name, run / "probs" / ds_name
         out_bin.mkdir(parents=True, exist_ok=True)
         out_prob.mkdir(parents=True, exist_ok=True)
-        ds = CrackDataset(pairs, train=False, pre=pre, cache=False)
+        ds = CrackDataset(pairs, train=False, pre=pre, cache=False, pad=args.pad)
         t0, counts = time.time(), []
         for i, prob, gt in predict_maps(model, ds, device, dtype):
             cv2.imwrite(str(out_prob / f"{i}.png"), np.round(prob * 255).astype(np.uint8))

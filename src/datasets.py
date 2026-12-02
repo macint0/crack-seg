@@ -70,7 +70,8 @@ class CrackDataset(Dataset):
     """
     pairs        : list of (img, mask) paths (concatenate real + synthetic lists freely)
     train        : random crop + augmentation; otherwise full image padded to a multiple of 32
-    crop         : training crop size
+    crop         : training crop size (<= 0: no crop, full image - e.g. MixerCSeg's resize-to-512 recipe)
+    pad          : eval padding multiple (1 = no padding, for models that resize internally)
     pre          : PreprocessConfig applied before normalisation
     aug          : AugConfig (standard augmentation, see augment.py)
     synth_fn     : optional callable(img, mask) -> (img, mask) applied with prob synth_p
@@ -88,6 +89,7 @@ class CrackDataset(Dataset):
         synth_fn: Optional[Callable] = None,
         synth_p: float = 0.0,
         cache: bool = True,
+        pad: int = 32,
     ):
         self.pairs = list(pairs)
         self.train = train
@@ -97,6 +99,7 @@ class CrackDataset(Dataset):
         self.synth_fn = synth_fn
         self.synth_p = synth_p
         self._cache = {} if cache else None
+        self.pad = max(1, pad)
 
     def __len__(self) -> int:
         return len(self.pairs)
@@ -115,13 +118,15 @@ class CrackDataset(Dataset):
         if self.train:
             if self.synth_fn is not None and random.random() < self.synth_p:
                 img, mask = self.synth_fn(img.copy(), mask.copy())
-            img, mask = random_crop(img, mask, self.crop)
+            if self.crop[0] > 0:
+                img, mask = random_crop(img, mask, self.crop)
             img, mask = augment(img, mask, self.aug)
             valid = np.ones(mask.shape, np.float32)
         else:
             h, w = mask.shape
-            ph, pw = (-h) % 32, (-w) % 32
-            img = cv2.copyMakeBorder(img, 0, ph, 0, pw, cv2.BORDER_REFLECT_101)
+            ph, pw = (-h) % self.pad, (-w) % self.pad
+            if ph or pw:
+                img = cv2.copyMakeBorder(img, 0, ph, 0, pw, cv2.BORDER_REFLECT_101)
             valid = np.pad(np.ones((h, w), np.float32), ((0, ph), (0, pw)))
             mask = np.pad(mask, ((0, ph), (0, pw)))
         return {

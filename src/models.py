@@ -3,6 +3,8 @@
 * 'unet'          : vanilla U-Net (Ronneberger et al. 2015) trained from scratch - the BASELINE
 * 'resnet34'      : U-Net decoder on an ImageNet-pretrained ResNet34 encoder (adjustment a)
 * 'resnet34_rand' : same architecture, random init (control: separates "architecture" from "pretraining")
+* 'mixercseg'     : MixerCSeg (Zhao et al., CVPR 2026) from its official code, trained from scratch on our
+                    split (benchmark; see mixercseg_wrap.py - needs a CUDA VM)
 """
 from __future__ import annotations
 
@@ -43,6 +45,10 @@ class UNet(nn.Module):
 def build_model(arch: str) -> nn.Module:
     if arch == "unet":
         return UNet()
+    if arch == "mixercseg":
+        from .mixercseg_wrap import build_mixercseg
+
+        return build_mixercseg()
     import segmentation_models_pytorch as smp
 
     if arch == "resnet34":

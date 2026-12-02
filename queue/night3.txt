@@ -1,0 +1,6 @@
+# Night 3 (Dec 2): MixerCSeg (CVPR'26) retrained from its official code on OUR split, scored by our eval.
+# Recipe = authors' main.py (512x512 resize, batch 1, AdamW 5e-4, wd 0.01, PolyLR, 0.87 BCE + 0.13 Dice, no aug, 50 ep);
+# epoch picked on our val (they pick on test). See src/mixercseg_wrap.py.
+# name           module + args (runner appends --name <name> --out /content/runs)
+mixer_smoke      src.train_unet --arch mixercseg --loss mixer_bce_dice --aug none --crop 0 --pad 1 --bs 1 --epochs 1 --lr 5e-4 --wd 0.01 --sched poly --no-amp --limit 16 --workers 2 --predict-sets crack500/test
+mixercseg        src.train_unet --arch mixercseg --loss mixer_bce_dice --aug none --crop 0 --pad 1 --bs 1 --epochs 50 --lr 5e-4 --wd 0.01 --sched poly --no-amp --workers 4

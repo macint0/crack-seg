@@ -29,3 +29,4 @@ results/runs/*/EXIT
 *.pkl
 results/runs/*/stdout.log
 results/runs/classical_tuning_stdout.log
+third_party/

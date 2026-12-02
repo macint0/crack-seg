@@ -3,6 +3,7 @@
 * 'bce'        : plain binary cross-entropy (baseline)
 * 'dice_bce'   : soft Dice + BCE   - Dice is a set-overlap loss, insensitive to the imbalance
 * 'focal_dice' : focal (gamma=2, alpha=0.75) + soft Dice - focal down-weights easy pixels
+* 'mixer_bce_dice' : 0.87 BCE + 0.13 Dice - MixerCSeg's own loss weights (its main.py defaults)
 """
 from __future__ import annotations
 
@@ -39,4 +40,6 @@ def get_loss(name: str):
         return lambda lo, t, v: bce(lo, t, v) + soft_dice(lo, t, v)
     if name == "focal_dice":
         return lambda lo, t, v: 10 * focal(lo, t, v) + soft_dice(lo, t, v)
+    if name == "mixer_bce_dice":
+        return lambda lo, t, v: 0.87 * bce(lo, t, v) + 0.13 * soft_dice(lo, t, v)
     raise ValueError(name)

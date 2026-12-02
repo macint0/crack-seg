@@ -272,8 +272,10 @@ def upload_large(session, local: Path, remote: str) -> bool:
     exec_py(session, f"import os, shutil; shutil.rmtree('{rdir}', ignore_errors=True); os.makedirs('{rdir}')", timeout=120)
     for pp in parts:
         for attempt in range(4):
-            if colab("upload", "-s", session, str(pp), f"{rdir}/{pp.name}", timeout=900).returncode == 0:
+            r = colab("upload", "-s", session, str(pp), f"{rdir}/{pp.name}", timeout=900)
+            if r.returncode == 0:
                 break
+            log(f"  upload {pp.name} failed (attempt {attempt + 1}): {(r.stderr or r.stdout or '').strip()[-200:]}")
             time.sleep(10 * (attempt + 1))
         else:
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -284,7 +286,10 @@ def upload_large(session, local: Path, remote: str) -> bool:
             f"    for f in sorted(glob.glob('{rdir}/part*')):\n        out.write(open(f, 'rb').read())\n"
             f"os.replace({remote!r} + '.tmp', {remote!r}); shutil.rmtree('{rdir}')\nprint('SIZE', os.path.getsize({remote!r}))")
     out = exec_py(session, code, timeout=900).stdout
-    return f"SIZE {size}" in out
+    if f"SIZE {size}" not in out:
+        log(f"  reassembly of {remote} failed: {out.strip()[-200:]}")
+        return False
+    return True
 
 
 def ensure_weights(session, cmd: str):

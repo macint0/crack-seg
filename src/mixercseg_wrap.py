@@ -65,8 +65,33 @@ def ensure_deps():
         _sh([sys.executable, "-m", "pip", "install", "-q", *missing])
 
 
+def _patch_cuda13(kdir: Path) -> None:
+    """Make the 2024 kernel build on Colab's 2026 toolchain (CUDA 13, torch with C++20 headers).
+    CUDA 13's CCCL removed cub::CTA_SYNC and cub::LaneId, which VMamba's reverse scan still uses.
+    Replace them with their exact equivalents (the kernels launch 1-D blocks, so lane = threadIdx.x & 31).
+    Idempotent; touches only the gitignored third_party clone."""
+    for f in [p for p in (kdir / "csrc").rglob("*") if p.suffix in (".cu", ".cuh", ".h")]:
+        s = f.read_text()
+        t = s.replace("cub::CTA_SYNC()", "__syncthreads()").replace("cub::LaneId()", "(threadIdx.x & 31)")
+        if t != s:
+            f.write_text(t)
+            print(f"patched for CUDA 13: {f.relative_to(kdir)}", flush=True)
+    # current torch headers refuse to compile below C++20 (setup.py pins -std=c++17)
+    sp = kdir / "setup.py"
+    s = sp.read_text()
+    if "c++17" in s:
+        sp.write_text(s.replace("c++17", "c++20"))
+        print("patched setup.py: -std=c++17 -> c++20", flush=True)
+
+
 def ensure_kernel(repo: Path) -> str:
-    """Compile VMamba's selective-scan 'oflex' CUDA kernel once per VM. Returns the backend in use."""
+    """Compile VMamba's selective-scan 'oflex' CUDA kernel once per VM. Returns the backend in use.
+
+    Built in place (`setup.py build_ext --inplace`, ~10+ min on an L4, sm_<this GPU> only) and imported from
+    the kernel dir; `pip install .` of the same setup.py fails on Colab's Python 3.13 image."""
+    kdir = repo / "VMamba" / "models" / "kernels" / "selective_scan"
+    if str(kdir) not in sys.path:
+        sys.path.insert(0, str(kdir))
     try:
         import selective_scan_cuda_oflex  # noqa: F401
         return "cuda-oflex"
@@ -74,9 +99,9 @@ def ensure_kernel(repo: Path) -> str:
         pass
     if not torch.cuda.is_available():
         return "torch (no GPU)"
-    kdir = repo / "VMamba" / "models" / "kernels" / "selective_scan"
+    _patch_cuda13(kdir)
     t0 = time.time()
-    r = _sh([sys.executable, "-m", "pip", "install", "-q", "--no-build-isolation", "."], cwd=kdir, timeout=5400)
+    r = _sh([sys.executable, "setup.py", "build_ext", "--inplace"], cwd=kdir, timeout=5400)
     print(f"selective_scan build: rc={r.returncode} in {time.time() - t0:.0f}s", flush=True)
     if r.returncode:
         print(r.stdout[-1500:], r.stderr[-3000:], sep="\n", flush=True)

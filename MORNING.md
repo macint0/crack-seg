@@ -1,9 +1,9 @@
-# Morning report - Tue 01 Dec 07:31
+# Morning report - Wed 02 Dec 07:20
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup
 - **failed:** none
-- **still queued / running:** pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2
+- **still queued / running:** c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, wrapup2
 
 ## Deep / zero-shot runs (F1 @ val threshold, 2 px tol.)
 
@@ -11,10 +11,13 @@
 |---|---|---|---|---|
 | a_resnet34 | 0.869 | 0.810 | 0.882 | 0.803 |
 | b_dicebce | 0.863 | 0.811 | 0.886 | 0.804 |
+| b_dicebce_s1 | 0.865 | 0.814 | 0.901 | 0.809 |
+| b_dicebce_s2 | 0.866 | 0.814 | 0.894 | 0.818 |
 | b_focaldice | 0.867 | 0.817 | 0.893 | 0.829 |
 | baseline | 0.852 | 0.802 | 0.773 | 0.702 |
 | c_synth | 0.863 | 0.816 | 0.903 | 0.822 |
 | c_synth_noaug | 0.861 | 0.803 | 0.810 | 0.620 |
+| c_synth_s1 | 0.866 | 0.816 | 0.894 | 0.774 |
 | ctrl_noaug | 0.861 | 0.802 | 0.891 | 0.677 |
 | ctrl_r34_random | 0.859 | 0.812 | 0.882 | 0.702 |
 | low10 | 0.850 | 0.800 | 0.872 | 0.654 |
@@ -22,10 +25,16 @@
 | low10_synthpre | 0.849 | 0.802 | 0.830 | 0.763 |
 | low25 | 0.859 | 0.809 | 0.897 | 0.782 |
 | low25_synth | 0.861 | 0.814 | 0.876 | 0.749 |
+| pre_all | 0.846 | 0.792 | 0.884 | 0.782 |
+| pre_bilateral | 0.862 | 0.812 | 0.893 | 0.784 |
+| pre_clahe | 0.856 | 0.807 | 0.884 | 0.735 |
+| pre_flatten | 0.851 | 0.796 | 0.850 | 0.777 |
+| pre_median | 0.865 | 0.812 | 0.887 | 0.808 |
 | sam3_crack | - | 0.602 | 0.929 | 0.870 |
 | sam3_ens | - | 0.604 | 0.930 | 0.865 |
 | synth_only | 0.342 | 0.369 | 0.748 | 0.580 |
 
+- c_synth_s2: training 29/60 (best val ODS 0.860)
 
 ## DEAP genetic programming
 
@@ -43,14 +52,22 @@
 | sam3_ens | cfd | 0.865 | 0.889 | 0.715 |
 | b_focaldice | cfd | 0.829 | 0.829 | 0.703 |
 | c_synth | cfd | 0.822 | 0.830 | 0.709 |
+| b_dicebce_s2 | cfd | 0.818 | 0.818 | 0.703 |
+| b_dicebce_s1 | cfd | 0.809 | 0.813 | 0.698 |
+| pre_median | cfd | 0.808 | 0.814 | 0.691 |
 | b_dicebce | cfd | 0.804 | 0.804 | 0.698 |
 | a_resnet34 | cfd | 0.803 | 0.811 | 0.702 |
+| pre_bilateral | cfd | 0.784 | 0.785 | 0.686 |
+| pre_all | cfd | 0.782 | 0.796 | 0.696 |
 | low25 | cfd | 0.782 | 0.782 | 0.681 |
+| pre_flatten | cfd | 0.777 | 0.777 | 0.685 |
+| c_synth_s1 | cfd | 0.774 | 0.799 | 0.689 |
 | low10_synthpre | cfd | 0.763 | 0.781 | 0.663 |
 | classical_blackhat_pre_clahe | cfd | 0.759 | 0.601 | 0.677 |
 | low10_synth | cfd | 0.755 | 0.757 | 0.676 |
 | low25_synth | cfd | 0.749 | 0.751 | 0.685 |
 | classical_blackhat_pre_all | cfd | 0.743 | 0.611 | 0.678 |
+| pre_clahe | cfd | 0.735 | 0.744 | 0.684 |
 | baseline | cfd | 0.702 | 0.704 | 0.656 |
 | ctrl_r34_random | cfd | 0.702 | 0.708 | 0.649 |
 | classical_frangi_v2 | cfd | 0.697 | 0.703 | 0.662 |
@@ -70,18 +87,26 @@
 | gp_s0 | cfd | 0.355 | 0.384 | 0.528 |
 | gp_s2 | cfd | 0.229 | 0.425 | 0.505 |
 | b_focaldice | crack500 | 0.817 | 0.817 | 0.783 |
+| c_synth_s1 | crack500 | 0.816 | 0.816 | 0.782 |
 | c_synth | crack500 | 0.816 | 0.816 | 0.782 |
+| b_dicebce_s1 | crack500 | 0.814 | 0.815 | 0.782 |
+| b_dicebce_s2 | crack500 | 0.814 | 0.815 | 0.781 |
 | low25_synth | crack500 | 0.814 | 0.816 | 0.781 |
 | ctrl_r34_random | crack500 | 0.812 | 0.813 | 0.780 |
+| pre_bilateral | crack500 | 0.812 | 0.813 | 0.780 |
+| pre_median | crack500 | 0.812 | 0.813 | 0.780 |
 | b_dicebce | crack500 | 0.811 | 0.811 | 0.779 |
 | a_resnet34 | crack500 | 0.810 | 0.810 | 0.778 |
 | low25 | crack500 | 0.809 | 0.811 | 0.778 |
+| pre_clahe | crack500 | 0.807 | 0.808 | 0.777 |
 | low10_synth | crack500 | 0.807 | 0.808 | 0.775 |
 | c_synth_noaug | crack500 | 0.803 | 0.803 | 0.774 |
 | ctrl_noaug | crack500 | 0.802 | 0.803 | 0.773 |
 | low10_synthpre | crack500 | 0.802 | 0.804 | 0.772 |
 | baseline | crack500 | 0.802 | 0.802 | 0.773 |
 | low10 | crack500 | 0.800 | 0.801 | 0.771 |
+| pre_flatten | crack500 | 0.796 | 0.797 | 0.770 |
+| pre_all | crack500 | 0.792 | 0.793 | 0.767 |
 | gp_s1 | crack500 | 0.665 | 0.665 | 0.687 |
 | gp_s0 | crack500 | 0.653 | 0.655 | 0.677 |
 | gp_s2 | crack500 | 0.632 | 0.558 | 0.621 |
@@ -102,15 +127,23 @@
 | sam3_ens | deepcrack | 0.930 | 0.939 | 0.860 |
 | sam3_crack | deepcrack | 0.929 | 0.939 | 0.860 |
 | c_synth | deepcrack | 0.903 | 0.906 | 0.841 |
+| b_dicebce_s1 | deepcrack | 0.901 | 0.902 | 0.836 |
 | low25 | deepcrack | 0.897 | 0.901 | 0.822 |
+| b_dicebce_s2 | deepcrack | 0.894 | 0.895 | 0.830 |
+| c_synth_s1 | deepcrack | 0.894 | 0.902 | 0.835 |
+| pre_bilateral | deepcrack | 0.893 | 0.895 | 0.829 |
 | b_focaldice | deepcrack | 0.893 | 0.894 | 0.827 |
 | ctrl_noaug | deepcrack | 0.891 | 0.893 | 0.826 |
+| pre_median | deepcrack | 0.887 | 0.891 | 0.821 |
 | b_dicebce | deepcrack | 0.886 | 0.887 | 0.823 |
+| pre_clahe | deepcrack | 0.884 | 0.884 | 0.818 |
+| pre_all | deepcrack | 0.884 | 0.884 | 0.817 |
 | a_resnet34 | deepcrack | 0.882 | 0.883 | 0.820 |
 | ctrl_r34_random | deepcrack | 0.882 | 0.885 | 0.816 |
 | low10_synth | deepcrack | 0.879 | 0.893 | 0.815 |
 | low25_synth | deepcrack | 0.876 | 0.889 | 0.818 |
 | low10 | deepcrack | 0.872 | 0.885 | 0.799 |
+| pre_flatten | deepcrack | 0.850 | 0.850 | 0.793 |
 | low10_synthpre | deepcrack | 0.830 | 0.864 | 0.770 |
 | c_synth_noaug | deepcrack | 0.810 | 0.870 | 0.771 |
 | classical_blackhat_v2 | deepcrack | 0.789 | 0.704 | 0.759 |
@@ -131,7 +164,7 @@
 | gp_s2 | deepcrack | 0.584 | 0.639 | 0.627 |
 
 ## Compute
-- Colab: Current balance: 179.17 compute units | Usage rate: 0.00/hr
+- Colab: Current balance: 165.50 compute units | Usage rate: 2.33/hr
 
 ## Notes
 - Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.
@@ -164,6 +197,19 @@
 - Stopped at 07:10 as asked. NOT run yet: the 5-run U-Net preprocessing ablation (pre_flatten/median/bilateral/clahe/all) - first in tonight's queue. Incident at the end: after the last job the runner lost track of the live L4 and kept requesting new VMs (refused); I unassigned the orphaned L4 manually (it billed ~10 min idle). Runner fix needed before tonight. Night 1 used ~21 CU (200 -> 179.2); L4s were needed after T4s ran out at 23:00.
 - Runner fixed (1 Dec, daytime): liveness needs 2 consecutive successful listings without the session; before provisioning it clears the stale record and unassigns any VM it created that is still assigned; 'Aborted.' from colab new (name conflict) -> stop + retry. Helper: scripts/colab/assignments.py (list / unassign / cleanup).
 - Decision 1 Dec: no Focal+Dice repeat of (c); Dice+BCE stays the ladder's loss (Focal+Dice reported as the alternative loss in (b)).
+- Night 2 - pre_flatten (U-Net (b) + median-41 flattening): test F1 .796/.850/.777 vs (b) .811/.886/.804 -> flattening hurts the U-Net too, consistent with the classical ablation.
+- Night 2 - pre_median (U-Net (b) + median 3x3 denoise): val ODS 0.865, test F1 0.812/0.887/0.808 vs (b) .811/.886/.804
+- Night 2 - pre_bilateral (U-Net (b) + bilateral denoise): val ODS 0.862, test F1 0.812/0.893/0.784 vs (b) .811/.886/.804
+- Night 2 - pre_clahe (U-Net (b) + CLAHE): val ODS 0.856, test F1 0.807/0.884/0.735 vs (b) .811/.886/.804
+- CLAHE is the clearest classical-vs-learned contrast: classical black-hat CFD F1 .62 -> .76 with CLAHE, U-Net (b) CFD .804 -> .735 with CLAHE. Learned features already normalise contrast; CLAHE amplifies texture/noise and shifts the input distribution for unseen data.
+- Night 2 - pre_all (flatten+median+CLAHE): val ODS 0.846, test F1 0.792/0.884/0.782. U-Net preprocessing ablation complete: no stage helps the U-Net; flattening and CLAHE hurt cross-dataset; median/bilateral neutral.
+- Night 2 - b_dicebce_s1: val ODS 0.865, test F1 0.814/0.901/0.809 (seed 0: .811/.886/.804)
+- Night 2 - b_dicebce_s2: val ODS 0.866, test F1 0.814/0.894/0.818
+- Night 2 incident 04:22: c_synth_s1 killed (exit 137, out of RAM) - 6 dataloader workers each cache the train set (~1.3 GB) and a standard T4 VM has ~12.7 GB (night 1 ran these on an L4). Synth jobs switched to 3 workers; attempt 2 had already relaunched with 6 so it is expected to OOM again; attempt 3 uses 3 workers.
+- 04:32: switched the remaining synthetic jobs from T4 to L4 (CPU-bound rendering: ~110 s/epoch on T4's 2 vCPU vs ~21 s on L4 - faster AND cheaper overall). c_synth_s1 resumes from its mirrored checkpoint (~epoch 7).
+- 05:02: c_synth_s1 attempt 3 capped workers 6 -> 4 (14 GB VM) and resumed from epoch 14 - the OOM restarts lost little training. Remaining synthetic seeds run on the T4 (L4/G4 unavailable at 04:34), ETA ~midday; runner prefers L4 if it ever reprovisions.
+- Night 2 - c_synth_s1: val ODS 0.866, test F1 0.816/0.894/0.774
+- 06:57: remaining 4 synthetic runs moved to an L4 at a clean job boundary (T4 ran these at ~116 s/epoch). ETA ~08:45. MORNING.md is regenerated after they finish.
 
 ## What I need from you tonight
 - [ ] Night 2 queue is ready (queue/night2.txt, 12 runs, ~5 h on L4 / ~12 CU): 5 U-Net preprocessing-ablation runs, then the seed repeats you approved ((b) vs (c) seeds 1-2, renderer v2 seeds 0-2). To start it tonight, just tell Claude 'start night 2'.

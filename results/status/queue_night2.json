@@ -99,23 +99,32 @@
       "finished": "2026-12-02 04:04:51"
     },
     "c_synth_s1": {
-      "state": "running",
-      "attempts": 1,
+      "state": "done",
+      "attempts": 2,
       "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 1 --workers 6",
       "started": "2026-12-02 04:05:00",
       "status": {
-        "state": "training",
-        "updated": "2026-12-01 21:27:09",
-        "epoch": 7,
+        "state": "done",
+        "updated": "2026-12-01 23:54:00",
+        "epoch": 47,
         "epochs": 60,
-        "best": 0.8510401712105569
+        "best": 0.8658243171935367
       },
-      "last_error": "poch=2 loss=0.5913 lr=0.0003 train_s=118.6786 val_f1=0.8374 val_precision=0.8068 val_recall=0.8703 val_miou=0.8041 val_ODS=0.8384 val_OIS=0.8322 best=True\nepoch=3 loss=0.5247 lr=0.0003 train_s=103.9083 val_f1=0.8313 val_precision=0.8006 val_recall=0.8644 val_miou=0.7997 val_ODS=0.8316 val_OIS=0.8244\nepoch=4 loss=0.4928 lr=0.0003 train_s=103.3695 val_f1=0.7965 val_precision=0.7113 val_recall=0.9050 val_miou=0.7749 val_ODS=0.8225 val_OIS=0.8151\nepoch=5 loss=0.4648 lr=0.0003 train_s=104.6472 val_f1=0.8347 val_precision=0.8291 val_recall=0.8404 val_miou=0.8045 val_ODS=0.8347 val_OIS=0.8276\nKilled\n"
+      "last_error": "=10 loss=0.4382 lr=0.0003 train_s=127.4872 val_f1=0.8474 val_precision=0.8218 val_recall=0.8747 val_miou=0.8135 val_ODS=0.8481 val_OIS=0.8366\nepoch=11 loss=0.4332 lr=0.0003 train_s=111.8542 val_f1=0.8478 val_precision=0.8442 val_recall=0.8515 val_miou=0.8133 val_ODS=0.8480 val_OIS=0.8404\nepoch=12 loss=0.4222 lr=0.0003 train_s=114.1706 val_f1=0.8412 val_precision=0.8480 val_recall=0.8345 val_miou=0.8072 val_ODS=0.8431 val_OIS=0.8393\nepoch=13 loss=0.4249 lr=0.0003 train_s=106.0157 val_f1=0.8515 val_precision=0.8307 val_recall=0.8734 val_miou=0.8175 val_ODS=0.8522 val_OIS=0.8427 best=True\nKilled\n",
+      "finished": "2026-12-02 06:56:32"
     },
     "c_synth_s2": {
-      "state": "pending",
+      "state": "running",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 2 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --synth-p 0.5 --seed 2 --workers 6",
+      "started": "2026-12-02 06:59:19",
+      "status": {
+        "state": "training",
+        "updated": "2026-12-02 00:15:13",
+        "epoch": 28,
+        "epochs": 60,
+        "best": 0.8596514444362205
+      }
     },
     "c_synthv2_s0": {
       "state": "pending",
@@ -148,10 +157,11 @@
     "c_synthv2_s2"
   ],
   "vm_ready": true,
-  "updated": "2026-12-02 04:41:36",
+  "updated": "2026-12-02 07:15:59",
   "our_endpoints": [
     "gpu-t4-s-usw1b1-20vy7s8k55fcu",
-    "gpu-t4-s-usw1b1-3ajjwn13bqvdw"
+    "gpu-t4-s-usw1b1-3ajjwn13bqvdw",
+    "gpu-l4-s-ass1b0-gzctr39dtd6z"
   ],
-  "vm": "T4"
+  "vm": "L4"
 }

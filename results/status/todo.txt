@@ -1,1 +1,1 @@
-﻿Nothing blocking. Night 2 is complete. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column). Tonight (Dec 3 plan): tell Claude whether to attempt the MixerCSeg rerun on our split (stretch).
+Nothing blocking. MixerCSeg 50-epoch run is training on a Colab L4 (ETA ~16:00 Dec 3, ~33 CU); keep the laptop awake and online until then. Claude evaluates it and adds it to the tables when it finishes. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).

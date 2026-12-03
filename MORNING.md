@@ -1,7 +1,7 @@
-# Morning report - Thu 03 Dec 16:53
+# Morning report - Thu 03 Dec 23:22
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, mixer_smoke, mixercseg, mixer_smoke_k, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, mixer_smoke, mixercseg, mixer_smoke_k, baseline_s1, baseline_s2, ctrl_r34_random_s1, ctrl_r34_random_s2, a_resnet34_s1, a_resnet34_s2, low25_s1, low25_synth_s1, low10_s1, low10_synth_s1, low25_s2, low25_synth_s2, low10_s2, low10_synth_s2, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
 - **failed:** none
 - **still queued / running:** none
 
@@ -10,11 +10,15 @@
 | run | val ODS | Crack500 | DeepCrack | CFD |
 |---|---|---|---|---|
 | a_resnet34 | 0.869 | 0.810 | 0.882 | 0.803 |
+| a_resnet34_s1 | 0.871 | 0.815 | 0.911 | 0.781 |
+| a_resnet34_s2 | 0.869 | 0.805 | 0.911 | 0.791 |
 | b_dicebce | 0.863 | 0.811 | 0.886 | 0.804 |
 | b_dicebce_s1 | 0.865 | 0.814 | 0.901 | 0.809 |
 | b_dicebce_s2 | 0.866 | 0.814 | 0.894 | 0.818 |
 | b_focaldice | 0.867 | 0.817 | 0.893 | 0.829 |
 | baseline | 0.852 | 0.802 | 0.773 | 0.702 |
+| baseline_s1 | 0.855 | 0.803 | 0.837 | 0.713 |
+| baseline_s2 | 0.854 | 0.802 | 0.819 | 0.712 |
 | c_synth | 0.863 | 0.816 | 0.903 | 0.822 |
 | c_synth_noaug | 0.861 | 0.803 | 0.810 | 0.620 |
 | c_synth_s1 | 0.866 | 0.816 | 0.894 | 0.774 |
@@ -24,11 +28,21 @@
 | c_synthv2_s2 | 0.864 | 0.808 | 0.909 | 0.818 |
 | ctrl_noaug | 0.861 | 0.802 | 0.891 | 0.677 |
 | ctrl_r34_random | 0.859 | 0.812 | 0.882 | 0.702 |
+| ctrl_r34_random_s1 | 0.858 | 0.807 | 0.879 | 0.704 |
+| ctrl_r34_random_s2 | 0.858 | 0.811 | 0.890 | 0.691 |
 | low10 | 0.850 | 0.800 | 0.872 | 0.654 |
+| low10_s1 | 0.850 | 0.797 | 0.876 | 0.713 |
+| low10_s2 | 0.850 | 0.801 | 0.882 | 0.715 |
 | low10_synth | 0.850 | 0.807 | 0.879 | 0.755 |
+| low10_synth_s1 | 0.849 | 0.801 | 0.884 | 0.745 |
+| low10_synth_s2 | 0.852 | 0.800 | 0.857 | 0.789 |
 | low10_synthpre | 0.849 | 0.802 | 0.830 | 0.763 |
 | low25 | 0.859 | 0.809 | 0.897 | 0.782 |
+| low25_s1 | 0.864 | 0.804 | 0.883 | 0.782 |
+| low25_s2 | 0.861 | 0.805 | 0.887 | 0.818 |
 | low25_synth | 0.861 | 0.814 | 0.876 | 0.749 |
+| low25_synth_s1 | 0.864 | 0.811 | 0.863 | 0.812 |
+| low25_synth_s2 | 0.857 | 0.806 | 0.876 | 0.827 |
 | mixer_smoke | 0.184 | 0.079 | - | - |
 | mixer_smoke_k | 0.184 | 0.079 | - | - |
 | mixercseg | 0.841 | 0.791 | 0.864 | 0.632 |
@@ -57,30 +71,44 @@
 | sam3_crack | cfd | 0.870 | 0.897 | 0.719 |
 | sam3_ens | cfd | 0.865 | 0.889 | 0.715 |
 | b_focaldice | cfd | 0.829 | 0.829 | 0.703 |
+| low25_synth_s2 | cfd | 0.827 | 0.838 | 0.715 |
 | c_synthv2_s1 | cfd | 0.823 | 0.829 | 0.713 |
 | c_synth_s2 | cfd | 0.822 | 0.832 | 0.707 |
 | c_synth | cfd | 0.822 | 0.830 | 0.709 |
 | c_synthv2_s2 | cfd | 0.818 | 0.833 | 0.711 |
+| low25_s2 | cfd | 0.818 | 0.819 | 0.699 |
 | b_dicebce_s2 | cfd | 0.818 | 0.818 | 0.703 |
+| low25_synth_s1 | cfd | 0.812 | 0.831 | 0.709 |
 | b_dicebce_s1 | cfd | 0.809 | 0.813 | 0.698 |
 | pre_median | cfd | 0.808 | 0.814 | 0.691 |
 | b_dicebce | cfd | 0.804 | 0.804 | 0.698 |
 | a_resnet34 | cfd | 0.803 | 0.811 | 0.702 |
 | c_synthv2_s0 | cfd | 0.796 | 0.832 | 0.692 |
+| a_resnet34_s2 | cfd | 0.791 | 0.793 | 0.695 |
+| low10_synth_s2 | cfd | 0.789 | 0.795 | 0.693 |
 | pre_bilateral | cfd | 0.784 | 0.785 | 0.686 |
+| low25_s1 | cfd | 0.782 | 0.787 | 0.678 |
 | pre_all | cfd | 0.782 | 0.796 | 0.696 |
 | low25 | cfd | 0.782 | 0.782 | 0.681 |
+| a_resnet34_s1 | cfd | 0.781 | 0.802 | 0.695 |
 | pre_flatten | cfd | 0.777 | 0.777 | 0.685 |
 | c_synth_s1 | cfd | 0.774 | 0.799 | 0.689 |
 | low10_synthpre | cfd | 0.763 | 0.781 | 0.663 |
 | classical_blackhat_pre_clahe | cfd | 0.759 | 0.601 | 0.677 |
 | low10_synth | cfd | 0.755 | 0.757 | 0.676 |
 | low25_synth | cfd | 0.749 | 0.751 | 0.685 |
+| low10_synth_s1 | cfd | 0.745 | 0.768 | 0.680 |
 | classical_blackhat_pre_all | cfd | 0.743 | 0.611 | 0.678 |
 | pre_clahe | cfd | 0.735 | 0.744 | 0.684 |
+| low10_s2 | cfd | 0.715 | 0.733 | 0.645 |
+| low10_s1 | cfd | 0.713 | 0.715 | 0.657 |
+| baseline_s1 | cfd | 0.713 | 0.714 | 0.651 |
+| baseline_s2 | cfd | 0.712 | 0.714 | 0.656 |
+| ctrl_r34_random_s1 | cfd | 0.704 | 0.705 | 0.657 |
 | baseline | cfd | 0.702 | 0.704 | 0.656 |
 | ctrl_r34_random | cfd | 0.702 | 0.708 | 0.649 |
 | classical_frangi_v2 | cfd | 0.697 | 0.703 | 0.662 |
+| ctrl_r34_random_s2 | cfd | 0.691 | 0.693 | 0.652 |
 | classical_frangi | cfd | 0.688 | 0.631 | 0.655 |
 | classical_blackhat_pre_median | cfd | 0.685 | 0.603 | 0.657 |
 | ctrl_noaug | cfd | 0.677 | 0.719 | 0.661 |
@@ -102,6 +130,7 @@
 | b_focaldice | crack500 | 0.817 | 0.817 | 0.783 |
 | c_synth_s1 | crack500 | 0.816 | 0.816 | 0.782 |
 | c_synth | crack500 | 0.816 | 0.816 | 0.782 |
+| a_resnet34_s1 | crack500 | 0.815 | 0.815 | 0.782 |
 | b_dicebce_s1 | crack500 | 0.814 | 0.815 | 0.782 |
 | c_synth_s2 | crack500 | 0.814 | 0.814 | 0.781 |
 | b_dicebce_s2 | crack500 | 0.814 | 0.815 | 0.781 |
@@ -109,17 +138,30 @@
 | ctrl_r34_random | crack500 | 0.812 | 0.813 | 0.780 |
 | pre_bilateral | crack500 | 0.812 | 0.813 | 0.780 |
 | pre_median | crack500 | 0.812 | 0.813 | 0.780 |
+| low25_synth_s1 | crack500 | 0.811 | 0.812 | 0.779 |
 | b_dicebce | crack500 | 0.811 | 0.811 | 0.779 |
+| ctrl_r34_random_s2 | crack500 | 0.811 | 0.811 | 0.779 |
 | a_resnet34 | crack500 | 0.810 | 0.810 | 0.778 |
 | low25 | crack500 | 0.809 | 0.811 | 0.778 |
 | c_synthv2_s2 | crack500 | 0.808 | 0.809 | 0.777 |
 | pre_clahe | crack500 | 0.807 | 0.808 | 0.777 |
 | low10_synth | crack500 | 0.807 | 0.808 | 0.775 |
+| ctrl_r34_random_s1 | crack500 | 0.807 | 0.807 | 0.776 |
+| low25_synth_s2 | crack500 | 0.806 | 0.807 | 0.775 |
+| low25_s2 | crack500 | 0.805 | 0.805 | 0.775 |
+| a_resnet34_s2 | crack500 | 0.805 | 0.805 | 0.776 |
+| low25_s1 | crack500 | 0.804 | 0.805 | 0.774 |
 | c_synth_noaug | crack500 | 0.803 | 0.803 | 0.774 |
+| baseline_s1 | crack500 | 0.803 | 0.803 | 0.773 |
 | ctrl_noaug | crack500 | 0.802 | 0.803 | 0.773 |
 | low10_synthpre | crack500 | 0.802 | 0.804 | 0.772 |
+| baseline_s2 | crack500 | 0.802 | 0.802 | 0.772 |
 | baseline | crack500 | 0.802 | 0.802 | 0.773 |
+| low10_synth_s1 | crack500 | 0.801 | 0.801 | 0.771 |
+| low10_s2 | crack500 | 0.801 | 0.801 | 0.771 |
 | low10 | crack500 | 0.800 | 0.801 | 0.771 |
+| low10_synth_s2 | crack500 | 0.800 | 0.802 | 0.771 |
+| low10_s1 | crack500 | 0.797 | 0.797 | 0.769 |
 | pre_flatten | crack500 | 0.796 | 0.797 | 0.770 |
 | pre_all | crack500 | 0.792 | 0.793 | 0.767 |
 | mixercseg | crack500 | 0.791 | 0.792 | 0.765 |
@@ -143,6 +185,8 @@
 | sam3_ens | deepcrack | 0.930 | 0.939 | 0.860 |
 | sam3_crack | deepcrack | 0.929 | 0.939 | 0.860 |
 | c_synthv2_s0 | deepcrack | 0.911 | 0.912 | 0.847 |
+| a_resnet34_s2 | deepcrack | 0.911 | 0.911 | 0.839 |
+| a_resnet34_s1 | deepcrack | 0.911 | 0.912 | 0.841 |
 | c_synthv2_s2 | deepcrack | 0.909 | 0.917 | 0.846 |
 | c_synth | deepcrack | 0.903 | 0.906 | 0.841 |
 | b_dicebce_s1 | deepcrack | 0.901 | 0.902 | 0.836 |
@@ -153,19 +197,31 @@
 | pre_bilateral | deepcrack | 0.893 | 0.895 | 0.829 |
 | b_focaldice | deepcrack | 0.893 | 0.894 | 0.827 |
 | ctrl_noaug | deepcrack | 0.891 | 0.893 | 0.826 |
+| ctrl_r34_random_s2 | deepcrack | 0.890 | 0.892 | 0.822 |
+| low25_s2 | deepcrack | 0.887 | 0.888 | 0.820 |
 | pre_median | deepcrack | 0.887 | 0.891 | 0.821 |
 | b_dicebce | deepcrack | 0.886 | 0.887 | 0.823 |
 | pre_clahe | deepcrack | 0.884 | 0.884 | 0.818 |
+| low10_synth_s1 | deepcrack | 0.884 | 0.902 | 0.818 |
 | pre_all | deepcrack | 0.884 | 0.884 | 0.817 |
+| low25_s1 | deepcrack | 0.883 | 0.903 | 0.806 |
 | a_resnet34 | deepcrack | 0.882 | 0.883 | 0.820 |
+| low10_s2 | deepcrack | 0.882 | 0.891 | 0.806 |
 | ctrl_r34_random | deepcrack | 0.882 | 0.885 | 0.816 |
+| ctrl_r34_random_s1 | deepcrack | 0.879 | 0.883 | 0.816 |
 | low10_synth | deepcrack | 0.879 | 0.893 | 0.815 |
+| low25_synth_s2 | deepcrack | 0.876 | 0.884 | 0.819 |
 | low25_synth | deepcrack | 0.876 | 0.889 | 0.818 |
+| low10_s1 | deepcrack | 0.876 | 0.886 | 0.808 |
 | low10 | deepcrack | 0.872 | 0.885 | 0.799 |
 | c_synthv2_s1 | deepcrack | 0.866 | 0.894 | 0.814 |
 | mixercseg | deepcrack | 0.864 | 0.866 | 0.800 |
+| low25_synth_s1 | deepcrack | 0.863 | 0.894 | 0.805 |
+| low10_synth_s2 | deepcrack | 0.857 | 0.897 | 0.802 |
 | pre_flatten | deepcrack | 0.850 | 0.850 | 0.793 |
+| baseline_s1 | deepcrack | 0.837 | 0.855 | 0.781 |
 | low10_synthpre | deepcrack | 0.830 | 0.864 | 0.770 |
+| baseline_s2 | deepcrack | 0.819 | 0.847 | 0.770 |
 | c_synth_noaug | deepcrack | 0.810 | 0.870 | 0.771 |
 | classical_blackhat_v2 | deepcrack | 0.789 | 0.704 | 0.759 |
 | classical_blackhat | deepcrack | 0.789 | 0.774 | 0.748 |
@@ -185,7 +241,7 @@
 | gp_s2 | deepcrack | 0.584 | 0.639 | 0.627 |
 
 ## Compute
-- Colab: Current balance: 115.74 compute units | Usage rate: 0.00/hr
+- Colab: Current balance: 101.77 compute units | Usage rate: 0.00/hr
 
 ## Notes
 - Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.
@@ -240,6 +296,8 @@
 - 02:47: full 50-epoch run on L4, ~17 min/epoch (755 s train + val) -> ETA ~16:00 Dec 3, ~33 CU. Val ODS by epoch: .796 .805 .816 .828 (epochs 0-3).
 - Dec 3 13:04 - MixerCSeg 50-epoch run finished (VM stopped automatically, no VM assigned). Best val ODS .841 at epoch 14, then overfits (.820 by epoch 49). Test F1 (2 px, val thr .28): Crack500 .791 / DeepCrack .864 / CFD .632 vs U-Net (b) .813 / .894 / .810. Close to the paper's own Crack500 F1 (.776), so the reproduction is credible; under one protocol a tuned U-Net beats it and generalises much better. Details: results/tables/mixercseg_reported.md.
 - Dec 3 afternoon - code-freeze prep done early: src/figures.py builds results/tables/headline.md + 6 figures in results/figures/ (headline F1, ladder, synth seeds, preprocessing, low-data, MixerCSeg val curve); comparison grids now show the 7 headline methods; README has a Results section. Reproducibility check: 'python -m src.evaluate --all' (16.5 min) re-scores all 43 methods from saved predictions and reproduces the committed table exactly (129 rows, 0.0 max diff); figures regenerate identically. --all now skips *smoke* runs.
+- Dec 3 evening - "continue until tomorrow night". (1) Night-4 queue (queue/night4.txt, 14 jobs, L4) started 18:01: seeds 1/2 for the single-seed ladder steps (baseline, ctrl_r34_random, a_resnet34) and low-data +/- synth (10/25 %); est. ~10 h, ~30 CU. (2) New src/stats.py: paired bootstrap over test images (B=2000) for every comparison the report makes -> results/tables/significance.md; observed values reproduce results_table exactly. First read (seed-0 ladder): architecture -> DeepCrack +0.11 [+0.05,+0.18], pretraining -> CFD +0.10 [+0.07,+0.13], loss change n.s. everywhere; synth v2 ODS gain is significant on DeepCrack (+0.013 [+0.006,+0.021]) but NOT on CFD (+0.019 [-0.007,+0.047]: 118 images is too few to resolve 0.02); SAM 3 / MixerCSeg gaps vs U-Net all significant. (3) figures.py: ladder + low-data figures use mean +/- std automatically once every point has 3 seeds (seed 0 until then); ladder end-label overlap fixed.
+- Dec 3 23:09 - night 4 finished: 14/14 done, 0 failed, all on one L4 (18:01-23:09, ~5 h, far under the 10 h estimate). Evaluated; tables, significance, figures, README regenerated. With 3 seeds: architecture -> DeepCrack +0.074 F1 [+0.038,+0.115] (seed 0 baseline was the unlucky one: 0.773 vs 0.837/0.819), pretraining -> CFD +0.093 [+0.061,+0.125], loss n.s. everywhere. Low data: synth at 10 % lifts CFD 0.694 -> 0.763 (+0.069 [+0.059,+0.079], positive for all 3 seeds); at 25 % no CFD effect and DeepCrack -0.017. Full-data synth: ODS gain significant on DeepCrack only. README findings rewritten accordingly.
 
 ## What I need from you tonight
-- [ ] Nothing blocking. All training done; tables, figures and README are final (code freeze can be declared Dec 4). For slides/report: results/figures/*.png, results/tables/headline.md, results/cases/compare_<dataset>.png. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).
+- [ ] Nothing blocking. All training done (night 4 seed repeats included); tables, figures, significance tests and README are final - code freeze can be declared Dec 4. For slides/report: results/figures/*.png, results/tables/headline.md, results/tables/significance.md, results/cases/compare_<dataset>.png. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).

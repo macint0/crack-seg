@@ -1,22 +1,22 @@
-# Colab queue `night4`  (updated 2026-12-03 18:07:13)
+# Colab queue `night4`  (updated 2026-12-03 23:09:01)
 
 VM: L4
 
 | job | state | attempts | progress | best val ODS | started | finished |
 |---|---|---|---|---|---|---|
-| baseline_s1 | running | 0 | 10/60 | 0.8344 | 2026-12-03 18:01:49 | - |
-| baseline_s2 | pending | 0 | - | - | - | - |
-| ctrl_r34_random_s1 | pending | 0 | - | - | - | - |
-| ctrl_r34_random_s2 | pending | 0 | - | - | - | - |
-| a_resnet34_s1 | pending | 0 | - | - | - | - |
-| a_resnet34_s2 | pending | 0 | - | - | - | - |
-| low25_s1 | pending | 0 | - | - | - | - |
-| low25_synth_s1 | pending | 0 | - | - | - | - |
-| low10_s1 | pending | 0 | - | - | - | - |
-| low10_synth_s1 | pending | 0 | - | - | - | - |
-| low25_s2 | pending | 0 | - | - | - | - |
-| low25_synth_s2 | pending | 0 | - | - | - | - |
-| low10_s2 | pending | 0 | - | - | - | - |
-| low10_synth_s2 | pending | 0 | - | - | - | - |
+| baseline_s1 | done | 0 | 56/60 | 0.8551 | 2026-12-03 18:01:49 | 2026-12-03 18:30:53 |
+| baseline_s2 | done | 0 | 58/60 | 0.8545 | 2026-12-03 18:30:57 | 2026-12-03 19:00:06 |
+| ctrl_r34_random_s1 | done | 0 | 46/60 | 0.8583 | 2026-12-03 19:00:10 | 2026-12-03 19:27:24 |
+| ctrl_r34_random_s2 | done | 0 | 46/60 | 0.8585 | 2026-12-03 19:27:39 | 2026-12-03 19:55:12 |
+| a_resnet34_s1 | done | 0 | 42/60 | 0.8711 | 2026-12-03 19:56:11 | 2026-12-03 20:22:13 |
+| a_resnet34_s2 | done | 0 | 36/60 | 0.8690 | 2026-12-03 20:22:28 | 2026-12-03 20:48:28 |
+| low25_s1 | done | 0 | 46/60 | 0.8641 | 2026-12-03 20:48:39 | 2026-12-03 21:05:34 |
+| low25_synth_s1 | done | 0 | 49/60 | 0.8636 | 2026-12-03 21:05:52 | 2026-12-03 21:24:40 |
+| low10_s1 | done | 0 | 45/60 | 0.8495 | 2026-12-03 21:24:44 | 2026-12-03 21:39:31 |
+| low10_synth_s1 | done | 0 | 47/60 | 0.8494 | 2026-12-03 21:39:35 | 2026-12-03 21:55:49 |
+| low25_s2 | done | 0 | 49/60 | 0.8606 | 2026-12-03 21:56:11 | 2026-12-03 22:12:07 |
+| low25_synth_s2 | done | 0 | 54/60 | 0.8571 | 2026-12-03 22:17:11 | 2026-12-03 22:36:14 |
+| low10_s2 | done | 0 | 46/60 | 0.8501 | 2026-12-03 22:36:49 | 2026-12-03 22:52:12 |
+| low10_synth_s2 | done | 0 | 48/60 | 0.8519 | 2026-12-03 22:52:17 | 2026-12-03 23:08:30 |
 
-Next up: baseline_s1, baseline_s2, ctrl_r34_random_s1, ctrl_r34_random_s2, a_resnet34_s1, a_resnet34_s2, low25_s1, low25_synth_s1, low10_s1, low10_synth_s1, low25_s2, low25_synth_s2, low10_s2, low10_synth_s2
+Next up: nothing - queue finished

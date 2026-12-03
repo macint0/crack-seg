@@ -1,82 +1,200 @@
 {
   "jobs": {
     "baseline_s1": {
-      "state": "running",
+      "state": "done",
       "attempts": 0,
       "cmd": "src.train_unet --arch unet --loss bce --seed 1",
       "started": "2026-12-03 18:01:49",
       "status": {
-        "state": "training",
-        "updated": "2026-12-03 11:06:48",
-        "epoch": 9,
+        "state": "done",
+        "updated": "2026-12-03 11:28:59",
+        "epoch": 55,
         "epochs": 60,
-        "best": 0.8344393083497339
-      }
+        "best": 0.8550653201619963
+      },
+      "finished": "2026-12-03 18:30:53"
     },
     "baseline_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch unet --loss bce --seed 2"
+      "cmd": "src.train_unet --arch unet --loss bce --seed 2",
+      "started": "2026-12-03 18:30:57",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 11:58:13",
+        "epoch": 57,
+        "epochs": 60,
+        "best": 0.8544699463103703
+      },
+      "finished": "2026-12-03 19:00:06"
     },
     "ctrl_r34_random_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34_rand --loss bce --seed 1"
+      "cmd": "src.train_unet --arch resnet34_rand --loss bce --seed 1",
+      "started": "2026-12-03 19:00:10",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 12:24:07",
+        "epoch": 45,
+        "epochs": 60,
+        "best": 0.8583496068099398
+      },
+      "finished": "2026-12-03 19:27:24"
     },
     "ctrl_r34_random_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34_rand --loss bce --seed 2"
+      "cmd": "src.train_unet --arch resnet34_rand --loss bce --seed 2",
+      "started": "2026-12-03 19:27:39",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 12:52:38",
+        "epoch": 45,
+        "epochs": 60,
+        "best": 0.8584945213516336
+      },
+      "finished": "2026-12-03 19:55:12"
     },
     "a_resnet34_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss bce --seed 1"
+      "cmd": "src.train_unet --arch resnet34 --loss bce --seed 1",
+      "started": "2026-12-03 19:56:11",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 13:19:54",
+        "epoch": 41,
+        "epochs": 60,
+        "best": 0.8710940854294676
+      },
+      "finished": "2026-12-03 20:22:13"
     },
     "a_resnet34_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss bce --seed 2"
+      "cmd": "src.train_unet --arch resnet34 --loss bce --seed 2",
+      "started": "2026-12-03 20:22:28",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 13:45:55",
+        "epoch": 35,
+        "epochs": 60,
+        "best": 0.8689505716435427
+      },
+      "finished": "2026-12-03 20:48:28"
     },
     "low25_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 1"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 1",
+      "started": "2026-12-03 20:48:39",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 14:02:32",
+        "epoch": 45,
+        "epochs": 60,
+        "best": 0.864108806648466
+      },
+      "finished": "2026-12-03 21:05:34"
     },
     "low25_synth_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 1 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 1 --workers 6",
+      "started": "2026-12-03 21:05:52",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 14:22:25",
+        "epoch": 48,
+        "epochs": 60,
+        "best": 0.8636070765728274
+      },
+      "finished": "2026-12-03 21:24:40"
     },
     "low10_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 1"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 1",
+      "started": "2026-12-03 21:24:44",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 14:36:55",
+        "epoch": 44,
+        "epochs": 60,
+        "best": 0.8495380870687993
+      },
+      "finished": "2026-12-03 21:39:31"
     },
     "low10_synth_s1": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 1 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 1 --workers 6",
+      "started": "2026-12-03 21:39:35",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 14:53:13",
+        "epoch": 46,
+        "epochs": 60,
+        "best": 0.8493916440789508
+      },
+      "finished": "2026-12-03 21:55:49"
     },
     "low25_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 2"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 2",
+      "started": "2026-12-03 21:56:11",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 15:10:03",
+        "epoch": 48,
+        "epochs": 60,
+        "best": 0.8606261737927372
+      },
+      "finished": "2026-12-03 22:12:07"
     },
     "low25_synth_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 2 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 2 --workers 6",
+      "started": "2026-12-03 22:17:11",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 15:34:03",
+        "epoch": 53,
+        "epochs": 60,
+        "best": 0.8571050822254305
+      },
+      "finished": "2026-12-03 22:36:14"
     },
     "low10_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 2"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 2",
+      "started": "2026-12-03 22:36:49",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 15:48:49",
+        "epoch": 45,
+        "epochs": 60,
+        "best": 0.8500978959223389
+      },
+      "finished": "2026-12-03 22:52:12"
     },
     "low10_synth_s2": {
-      "state": "pending",
+      "state": "done",
       "attempts": 0,
-      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 2 --workers 6"
+      "cmd": "src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 2 --workers 6",
+      "started": "2026-12-03 22:52:17",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 16:06:04",
+        "epoch": 47,
+        "epochs": 60,
+        "best": 0.8519454706589056
+      },
+      "finished": "2026-12-03 23:08:30"
     }
   },
   "order": [
@@ -96,7 +214,7 @@
     "low10_synth_s2"
   ],
   "vm_ready": true,
-  "updated": "2026-12-03 18:07:13",
+  "updated": "2026-12-03 23:09:01",
   "our_endpoints": [
     "gpu-l4-s-ass1a1-2juocfvpo8s0p"
   ],

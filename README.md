@@ -29,6 +29,7 @@ src/
   evaluate.py        THE evaluation script for every method -> results/tables/results_table.md
   cases.py           best/worst grids, cross-method comparison, cause tags -> results/cases/
   figures.py         headline table + report figures                   -> results/tables/headline.md, results/figures/
+  stats.py           paired bootstrap CIs / p-values for every compared pair -> results/tables/significance.md
 scripts/
   colab/queue_runner.py   unattended Colab job queue via the Colab CLI (run from WSL)
   local_queue.py          sequential local job queue (DEAP etc.)
@@ -63,11 +64,13 @@ python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -r requirements-
 # evaluate every method the same way, then the report tables / figures / case grids
 .\.venv\Scripts\python.exe -m src.evaluate --all
 .\.venv\Scripts\python.exe -m src.figures
+.\.venv\Scripts\python.exe -m src.stats
 .\.venv\Scripts\python.exe -m src.cases --methods classical_blackhat gp_s0 baseline b_dicebce c_synthv2_s0 mixercseg sam3_crack --compare
 ```
 
 Queues used for the reported runs: `queue/night1.txt` (ladder, controls, SAM 3, low-data), `queue/night2.txt`
-(preprocessing ablation, seed repeats, renderer v2), `queue/night3.txt` (MixerCSeg); DEAP ran locally from `queue/local_night1.txt` via
+(preprocessing ablation, seed repeats, renderer v2), `queue/night3.txt` (MixerCSeg), `queue/night4.txt`
+(seed repeats for the ladder and low-data); DEAP ran locally from `queue/local_night1.txt` via
 `scripts/local_queue.py`. Finished jobs are skipped
 on rerun, and every run's config, history and metrics are in `results/runs/<name>/`.
 
@@ -93,7 +96,7 @@ Note the label convention gap: Crack500 masks are wide (median local width ~15 p
 | (c) c_synth | + synthetic cracks pasted online (p = 0.5) |
 | controls | ctrl_r34_random (architecture without pretraining), ctrl_noaug, c_synth_noaug, low-data (25 % / 10 %) ± synth |
 | pre_* | preprocessing ablation on the (b) config, one stage at a time |
-| seed repeats | (b), (c) renderer v1 and (c) renderer v2 at seeds 0/1/2 -> `results/tables/seed_repeats.md` |
+| seed repeats | seeds 0/1/2 for every ladder step, (c) renderers v1/v2 and low-data ± synth -> `results/tables/seed_repeats.md` |
 | mixercseg | MixerCSeg (CVPR 2026) retrained from its official code on our split, authors' recipe |
 
 Same schedule for every U-Net run: 60 epochs, AdamW 3e-4, cosine, 320² crops (crack-biased), batch 16, seed 0
@@ -121,7 +124,7 @@ every method and ablation is in [`results_table.md`](results/tables/results_tabl
 |---|---|---|---|---|---|---|---|---|
 | classical | Black-hat chain (hand-tuned) | 1 | 0.396 | 0.789 | 0.623 | 0.296 | 0.774 | 0.599 |
 | classical | DEAP-evolved chain | 3 | 0.650 ± 0.016 | 0.663 ± 0.071 | 0.316 ± 0.076 | 0.626 ± 0.059 | 0.698 ± 0.051 | 0.399 ± 0.023 |
-| learned | U-Net baseline (scratch, BCE) | 1 | 0.802 | 0.773 | 0.702 | 0.802 | 0.797 | 0.704 |
+| learned | U-Net baseline (scratch, BCE) | 3 | 0.802 ± 0.001 | 0.810 ± 0.033 | 0.709 ± 0.006 | 0.803 ± 0.001 | 0.833 ± 0.031 | 0.711 ± 0.006 |
 | learned | U-Net (b) ResNet34 + Dice/BCE | 3 | 0.813 ± 0.002 | 0.894 ± 0.008 | 0.810 ± 0.007 | 0.814 ± 0.002 | 0.895 ± 0.007 | 0.812 ± 0.007 |
 | learned | U-Net (c) + synthetic cracks v2 | 3 | 0.814 ± 0.005 | 0.896 ± 0.025 | 0.812 ± 0.014 | 0.815 ± 0.005 | 0.908 ± 0.012 | 0.831 ± 0.002 |
 | learned | MixerCSeg, retrained (CVPR'26) | 1 | 0.791 | 0.864 | 0.632 | 0.792 | 0.866 | 0.646 |
@@ -129,18 +132,25 @@ every method and ablation is in [`results_table.md`](results/tables/results_tabl
 
 ![Test F1 by method family](results/figures/headline_f1.png)
 
-Findings (details and caveats in [`MORNING.md`](MORNING.md) notes and `results/tables/`):
+Findings (details and caveats in [`MORNING.md`](MORNING.md) notes and `results/tables/`). Every comparison below has a
+paired bootstrap over test images (95 % CI, Holm-corrected p) in
+[`significance.md`](results/tables/significance.md); "significant" means it survives that test.
+CFD has only 118 test images, so differences under ~0.02 there cannot be resolved.
 
 - **Classical chain:** hand-tuned black-hat works on thin, clean cracks (DeepCrack F1 0.79) and fails on
   textured asphalt (Crack500 0.40). DEAP evolution produces a Crack500 specialist (0.65 ± 0.02) that loses
   hairlines (CFD 0.32 ± 0.08), so tuning on one dataset trades away generalisation.
-- **U-Net ladder** ([figure](results/figures/ladder.png)): the ResNet34 architecture drives DeepCrack
-  (+0.11 F1), ImageNet pretraining drives CFD hairlines (+0.10), and the loss change is small. Single seed.
+- **U-Net ladder** ([figure](results/figures/ladder.png), 3 seeds per step): the ResNet34 architecture drives
+  DeepCrack (+0.074 F1 [+0.038, +0.115]), ImageNet pretraining drives CFD hairlines (+0.093 [+0.061, +0.125]),
+  and the Dice/BCE loss change is not significant on any test set. Each change helps exactly one kind of shift.
 - **Synthetic cracks** ([figure](results/figures/synth_seeds.png), [table](results/tables/seed_repeats.md)):
-  over 3 seeds there is no F1 gain at the transferred threshold, but threshold-free ODS on the unseen datasets
-  rises by 0.01-0.02 (CFD 0.812 → 0.831 with renderer v2). The model ranks crack pixels better out of domain, but
-  the Crack500-tuned threshold does not transfer. Report it as a consistent trend (n = 3), not a significant
-  result. Low-data effects are inconsistent at one seed ([figure](results/figures/lowdata.png)).
+  with full data, 3 seeds show no F1 gain at the transferred threshold. Threshold-free ODS rises on the unseen
+  datasets, significantly on DeepCrack (renderer v2 +0.013 [+0.006, +0.021]) but not on CFD (+0.019
+  [-0.007, +0.047]). The model ranks crack pixels a little better out of domain, but the Crack500-tuned
+  threshold does not carry that over. Where synthetic data clearly pays off is **low data**
+  ([figure](results/figures/lowdata.png), 3 seeds, a different training subset per seed): with 10 % of
+  Crack500, synthetic cracks raise CFD F1 from 0.694 to 0.763 (+0.069 [+0.059, +0.079]; positive for every
+  seed). At 25 % the effect is gone on CFD and slightly negative on DeepCrack (-0.017 F1).
 - **Preprocessing** ([figure](results/figures/preprocessing.png)) helps the classical chain on CFD (CLAHE
   +0.14 F1) and never helps the U-Net (CLAHE -0.07 on CFD). Illumination flattening hurts both on Crack500.
 - **SAM 3 zero-shot** is the best method on both unseen datasets (DeepCrack 0.93, CFD 0.87) and fails on

@@ -135,20 +135,28 @@ def fig_ladder(df):
     runs = [seeded(df, r) for r, _ in LADDER]
     n = min(len(r) for r in runs)
     runs = [r[:n] for r in runs]          # same number of seeds at every step (seed 0 only until all repeated)
-    # value labels: DeepCrack above; of Crack500 / CFD (close together from step 3 on) the higher point
-    # at each step is labelled above and the lower one below
+    # value labels: at each step the highest series is labelled above, the lowest below, and the middle one
+    # on whichever side has more room once error bars are counted. Series are dodged a little in x so
+    # error bars of near-equal points don't sit on top of each other.
     ms = {ds: [stat(df, r, ds, "f1") for r in runs] for ds in DS}
     v = {ds: [m for m, _, _ in ms[ds]] for ds in DS}
     e = {ds: [0 if np.isnan(sd) else sd for _, sd, _ in ms[ds]] for ds in DS}
     ends = {ds: v[ds][-1] for ds in DS}
+    dodge = {"crack500": -0.08, "deepcrack": 0.0, "cfd": 0.08}
+    side = {ds: [None] * len(x) for ds in DS}
+    for i in range(len(x)):
+        top, mid, bot = sorted(DS, key=lambda d: -v[d][i])
+        side[top][i], side[bot][i] = True, False
+        room_up = (v[top][i] - e[top][i]) - (v[mid][i] + e[mid][i])
+        room_dn = (v[mid][i] - e[mid][i]) - (v[bot][i] + e[bot][i])
+        side[mid][i] = room_up >= room_dn
     for ds, c in zip(DS, (C1, C2, C3)):
-        ax.errorbar(x, v[ds], yerr=e[ds], color=c, lw=2, marker="o", ms=6, mec="white", mew=1.2, elinewidth=1.2,
+        xs = x + dodge[ds]
+        ax.errorbar(xs, v[ds], yerr=e[ds], color=c, lw=2, marker="o", ms=6, mec="white", mew=1.2, elinewidth=1.2,
                     capsize=3)
-        other = "cfd" if ds == "crack500" else "crack500"
-        for i, (xi, vi, ei) in enumerate(zip(x, v[ds], e[ds])):
-            up = ds == "deepcrack" or vi >= v[other][i]
+        for xi, vi, ei, up in zip(xs, v[ds], e[ds], side[ds]):
             ax.annotate(f"{vi:.2f}", (xi, vi + (ei if up else -ei)), textcoords="offset points",
-                        xytext=(0, 6 if up else -14), ha="center", fontsize=7.5, color=INK)
+                        xytext=(0, 5 if up else -13), ha="center", fontsize=7.5, color=INK)
     # end labels: Crack500 and CFD finish close together -> the higher one goes up, the other down
     hi_ds = "crack500" if ends["crack500"] >= ends["cfd"] else "cfd"
     for ds in DS:
@@ -253,7 +261,7 @@ def fig_lowdata(df):
     axes[0].set_ylim(lo - 0.03, hi + 0.015)   # room for the labels
     h, lbl = axes[0].get_legend_handles_labels()
     fig.legend(h, lbl, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.07))
-    fig.suptitle(LOWDATA_TITLE if n == 1 else f"Low-data regime with synthetic cracks ({n} seeds; subset drawn per seed)",
+    fig.suptitle(LOWDATA_TITLE if n == 1 else f"Low data: synthetic cracks lift CFD at 10 % only ({n} seeds, a different subset per seed)",
                  x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIG / "lowdata.png")

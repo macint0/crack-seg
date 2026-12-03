@@ -1,0 +1,2 @@
+epoch,loss,lr,train_s,val_f1,val_precision,val_recall,val_miou,val_ODS,val_OIS,best
+0,0.5424082279205322,1e-06,1118.8882184028625,0.0,0.0,0.0,0.453798828125,0.18354547640540678,0.1805027565558317,True

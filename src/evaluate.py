@@ -94,6 +94,14 @@ SEED_GROUPS = {
     "(b) dice_bce, no synth": ["b_dicebce", "b_dicebce_s1", "b_dicebce_s2"],
     "(c) synth renderer v1": ["c_synth", "c_synth_s1", "c_synth_s2"],
     "(c) synth renderer v2": ["c_synthv2_s0", "c_synthv2_s1", "c_synthv2_s2"],
+    # night 4: ladder steps and low-data (for low-data the seed also draws the training subset)
+    "baseline U-Net, scratch, BCE": ["baseline", "baseline_s1", "baseline_s2"],
+    "ResNet34-U-Net, random init, BCE": ["ctrl_r34_random", "ctrl_r34_random_s1", "ctrl_r34_random_s2"],
+    "(a) ResNet34-U-Net, ImageNet, BCE": ["a_resnet34", "a_resnet34_s1", "a_resnet34_s2"],
+    "25 % data, real only": ["low25", "low25_s1", "low25_s2"],
+    "25 % data, + synth v1": ["low25_synth", "low25_synth_s1", "low25_synth_s2"],
+    "10 % data, real only": ["low10", "low10_s1", "low10_s2"],
+    "10 % data, + synth v1": ["low10_synth", "low10_synth_s1", "low10_synth_s2"],
 }
 
 

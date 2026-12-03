@@ -30,3 +30,4 @@ results/runs/*/EXIT
 results/runs/*/stdout.log
 results/runs/classical_tuning_stdout.log
 third_party/
+results/.cache/

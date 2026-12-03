@@ -30,7 +30,7 @@ INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 FAMILIES = [
     ("classical", "Black-hat chain (hand-tuned)", ["classical_blackhat"]),
     ("classical", "DEAP-evolved chain", ["gp_s0", "gp_s1", "gp_s2"]),
-    ("learned", "U-Net baseline (scratch, BCE)", ["baseline"]),
+    ("learned", "U-Net baseline (scratch, BCE)", ["baseline", "baseline_s1", "baseline_s2"]),
     ("learned", "U-Net (b) ResNet34 + Dice/BCE", ["b_dicebce", "b_dicebce_s1", "b_dicebce_s2"]),
     ("learned", "U-Net (c) + synthetic cracks v2", ["c_synthv2_s0", "c_synthv2_s1", "c_synthv2_s2"]),
     ("learned", "MixerCSeg, retrained (CVPR'26)", ["mixercseg"]),
@@ -55,6 +55,11 @@ def load() -> pd.DataFrame:
 def stat(df, runs, ds, col):
     v = df[(df.dataset == ds) & df.method.isin(runs)][col]
     return v.mean(), (v.std(ddof=1) if len(v) > 1 else np.nan), len(v)
+
+
+def seeded(df, name):
+    """name plus its seed repeats (name_s1, name_s2) that are in the results table."""
+    return [r for r in (name, f"{name}_s1", f"{name}_s2") if r in set(df.method)]
 
 
 def val(df, run, ds, col="f1"):
@@ -127,25 +132,35 @@ LADDER = [("baseline", "U-Net\nscratch, BCE"), ("ctrl_r34_random", "+ ResNet34\n
 def fig_ladder(df):
     fig, ax = plt.subplots(figsize=(7.5, 3.8))
     x = np.arange(len(LADDER))
-    # value labels: above for Crack500/DeepCrack, below for CFD (CFD runs into Crack500 from step 3 on);
-    # end labels nudged apart where the last points nearly coincide
-    place = {"crack500": (7, 0.006), "deepcrack": (7, 0.0), "cfd": (-13, -0.006)}
+    runs = [seeded(df, r) for r, _ in LADDER]
+    n = min(len(r) for r in runs)
+    runs = [r[:n] for r in runs]          # same number of seeds at every step (seed 0 only until all repeated)
+    # value labels: DeepCrack above; of Crack500 / CFD (close together from step 3 on) the higher point
+    # at each step is labelled above and the lower one below
+    ms = {ds: [stat(df, r, ds, "f1") for r in runs] for ds in DS}
+    v = {ds: [m for m, _, _ in ms[ds]] for ds in DS}
+    e = {ds: [0 if np.isnan(sd) else sd for _, sd, _ in ms[ds]] for ds in DS}
+    ends = {ds: v[ds][-1] for ds in DS}
     for ds, c in zip(DS, (C1, C2, C3)):
-        v = [val(df, r, ds) for r, _ in LADDER]
-        ax.plot(x, v, color=c, lw=2, marker="o", ms=6, markeredgecolor="white", markeredgewidth=1.2)
-        dy, nudge = place[ds]
-        for xi, vi in zip(x, v):
-            ax.annotate(f"{vi:.2f}", (xi, vi), textcoords="offset points", xytext=(0, dy), ha="center",
-                        fontsize=7.5, color=INK)
-        top = ds == "cfd" and v[-1] > val(df, LADDER[-1][0], "crack500")
-        ax.text(x[-1] + 0.15, v[-1] + (abs(nudge) if top else -abs(nudge)) * (ds != "deepcrack"),
-                DS_LABEL[ds], va="center", fontsize=8.5, color=INK)
+        ax.errorbar(x, v[ds], yerr=e[ds], color=c, lw=2, marker="o", ms=6, mec="white", mew=1.2, elinewidth=1.2,
+                    capsize=3)
+        other = "cfd" if ds == "crack500" else "crack500"
+        for i, (xi, vi, ei) in enumerate(zip(x, v[ds], e[ds])):
+            up = ds == "deepcrack" or vi >= v[other][i]
+            ax.annotate(f"{vi:.2f}", (xi, vi + (ei if up else -ei)), textcoords="offset points",
+                        xytext=(0, 6 if up else -14), ha="center", fontsize=7.5, color=INK)
+    # end labels: Crack500 and CFD finish close together -> the higher one goes up, the other down
+    hi_ds = "crack500" if ends["crack500"] >= ends["cfd"] else "cfd"
+    for ds in DS:
+        shift = 0.0 if ds == "deepcrack" else (0.011 if ds == hi_ds else -0.011)
+        ax.text(x[-1] + 0.22, ends[ds] + shift, DS_LABEL[ds], va="center", fontsize=8.5, color=INK)
     ax.set_xticks(x, [lbl for _, lbl in LADDER])
     ax.set_xlim(-0.3, len(LADDER) + 0.9)
-    ax.set_ylim(0.65, 0.95)
+    ax.set_ylim(0.62, 0.96)
     ax.set_ylabel("test F1")
     ax.grid(axis="x", visible=False)
-    ax.set_title("U-Net ladder, one change at a time (seed 0)", loc="left")
+    seeds_txt = "seed 0" if n == 1 else f"mean ± 1 std over {n} seeds"
+    ax.set_title(f"U-Net ladder, one change at a time ({seeds_txt})", loc="left")
     fig.savefig(FIG / "ladder.png")
     plt.close(fig)
 
@@ -211,30 +226,41 @@ def fig_preprocessing(df):
 def fig_lowdata(df):
     fig, axes = plt.subplots(1, 3, figsize=(10, 3.2), sharey=True)
     frac = [10, 25, 100]
-    real = ["low10", "low25", "b_dicebce"]
-    syn = ["low10_synth", "low25_synth", "c_synth"]
+    real = [seeded(df, r) for r in ("low10", "low25", "b_dicebce")]
+    syn = [seeded(df, r) for r in ("low10_synth", "low25_synth", "c_synth")]
+    n = min(len(r) for r in real + syn)
+    real, syn = [r[:n] for r in real], [r[:n] for r in syn]     # same seeds at every point
     for ax, ds in zip(axes, DS):
-        vr, vs = [val(df, r, ds) for r in real], [val(df, r, ds) for r in syn]
-        for v, other, c, lbl in ((vr, vs, C1, "real only"), (vs, vr, C2, "+ synthetic cracks (v1)")):
-            ax.plot(frac, v, color=c, lw=2, marker="o", ms=6, mec="white", mew=1.2, label=lbl)
-            for f, vi, oi in zip(frac, v, other):   # the higher of the two points is labelled above
-                ax.annotate(f"{vi:.2f}", (f, vi), textcoords="offset points", xytext=(0, 7 if vi >= oi else -13),
-                            ha="center", fontsize=7, color=INK)
+        sr, ss = [stat(df, r, ds, "f1") for r in real], [stat(df, r, ds, "f1") for r in syn]
+        vr, vs = [m for m, _, _ in sr], [m for m, _, _ in ss]
+        for st_, other, c, lbl, dx in ((sr, vs, C1, "real only", -0.03), (ss, vr, C2, "+ synthetic cracks (v1)", 0.03)):
+            v = [m for m, _, _ in st_]
+            e = [0 if np.isnan(s) else s for _, s, _ in st_]
+            xf = [f * 10 ** dx for f in frac]           # small log-space dodge so the error bars don't overlap
+            ax.errorbar(xf, v, yerr=e, color=c, lw=2, marker="o", ms=6, mec="white", mew=1.2, elinewidth=1.2,
+                        capsize=3, label=lbl)
+            for f, vi, ei, oi in zip(xf, v, e, other):   # the higher of the two points is labelled above
+                up = vi >= oi
+                ax.annotate(f"{vi:.2f}", (f, vi + (ei if up else -ei)), textcoords="offset points",
+                            xytext=(0, 5 if up else -12), ha="center", fontsize=7, color=INK)
         ax.set_xscale("log")
         ax.set_xticks(frac, [f"{f}%" for f in frac])
         ax.minorticks_off()
         ax.set_title(DS_LABEL[ds], loc="left")
         ax.set_xlabel("share of Crack500 train used")
-    axes[0].set_ylabel("test F1 (seed 0)")
+    axes[0].set_ylabel("test F1 (seed 0)" if n == 1 else f"test F1 (mean ± 1 std, {n} seeds)")
     lo, hi = axes[0].get_ylim()
-    axes[0].set_ylim(lo - 0.03, hi + 0.01)   # room for the below-point labels
+    axes[0].set_ylim(lo - 0.03, hi + 0.015)   # room for the labels
     h, lbl = axes[0].get_legend_handles_labels()
     fig.legend(h, lbl, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.07))
-    fig.suptitle("Low-data regime: synthetic cracks help CFD at 10 % only (single seed)", x=0.01, ha="left",
-                 fontsize=11, fontweight="bold")
+    fig.suptitle(LOWDATA_TITLE if n == 1 else f"Low-data regime with synthetic cracks ({n} seeds; subset drawn per seed)",
+                 x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIG / "lowdata.png")
     plt.close(fig)
+
+
+LOWDATA_TITLE = "Low-data regime: synthetic cracks help CFD at 10 % only (single seed)"
 
 
 def fig_mixercseg_curve():

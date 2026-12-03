@@ -127,8 +127,9 @@ def seed_table(df: pd.DataFrame) -> None:
 
 
 def all_methods() -> list[str]:
+    # *smoke* runs are 16-image pipeline checks, not methods
     return sorted(p.name for p in RESULTS.iterdir() if p.is_dir() and p.name not in NON_METHOD_DIRS
-                  and any((p / ds).exists() for ds, _ in DATASETS))
+                  and "smoke" not in p.name and any((p / ds).exists() for ds, _ in DATASETS))
 
 
 def main():

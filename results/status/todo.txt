@@ -1,1 +1,1 @@
-Nothing blocking. All training is done (night 3 MixerCSeg finished Dec 3 13:04). Dec 4: code freeze (final tables, figures, README). Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).
+Nothing blocking. All training done; tables, figures and README are final (code freeze can be declared Dec 4). For slides/report: results/figures/*.png, results/tables/headline.md, results/cases/compare_<dataset>.png. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).

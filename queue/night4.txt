@@ -1,0 +1,22 @@
+# Night 4 (Dec 3 -> 4). Runner: wsl -d Ubuntu -- python3 scripts/colab/queue_runner.py queue/night4.txt --gpus L4,G4,T4
+# Seed repeats (seeds 1, 2) for the findings that were single-seed. Seed 0 = the night-1 run without a suffix.
+# Same commands as night 1 plus --seed. For low-data, the seed also picks the training subset
+# (train_unet samples it with random.Random(seed)), so the spread covers subset choice + init.
+
+# 1) U-Net ladder steps (the ladder figure and its architecture / pretraining claims)
+baseline_s1         src.train_unet --arch unet --loss bce --seed 1
+baseline_s2         src.train_unet --arch unet --loss bce --seed 2
+ctrl_r34_random_s1  src.train_unet --arch resnet34_rand --loss bce --seed 1
+ctrl_r34_random_s2  src.train_unet --arch resnet34_rand --loss bce --seed 2
+a_resnet34_s1       src.train_unet --arch resnet34 --loss bce --seed 1
+a_resnet34_s2       src.train_unet --arch resnet34 --loss bce --seed 2
+
+# 2) Low-data +/- synthetic cracks (night 1 found inconsistent effects at one seed)
+low25_s1            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 1
+low25_synth_s1      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 1 --workers 6
+low10_s1            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 1
+low10_synth_s1      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 1 --workers 6
+low25_s2            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --seed 2
+low25_synth_s2      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.25 --synth-p 0.5 --seed 2 --workers 6
+low10_s2            src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --seed 2
+low10_synth_s2      src.train_unet --arch resnet34 --loss dice_bce --train-frac 0.10 --synth-p 0.5 --seed 2 --workers 6

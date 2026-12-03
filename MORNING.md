@@ -1,7 +1,7 @@
-# Morning report - Wed 02 Dec 20:40
+# Morning report - Thu 03 Dec 13:06
 
 ## Jobs
-- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
+- **done:** baseline, a_resnet34, b_dicebce, ctrl_r34_random, b_focaldice, ctrl_noaug, c_synth, c_synth_noaug, sam3_crack, sam3_ens, low25, low25_synth, low10, low10_synth, synth_only, low10_synthpre, pre_flatten, pre_median, pre_bilateral, pre_clahe, pre_all, b_dicebce_s1, b_dicebce_s2, c_synth_s1, c_synth_s2, c_synthv2_s0, c_synthv2_s1, c_synthv2_s2, mixer_smoke, mixercseg, mixer_smoke_k, gp_s0, gp_s0_apply, gp_s1, gp_s1_apply, gp_s2, gp_s2_apply, wrapup, wrapup2
 - **failed:** none
 - **still queued / running:** none
 
@@ -29,6 +29,9 @@
 | low10_synthpre | 0.849 | 0.802 | 0.830 | 0.763 |
 | low25 | 0.859 | 0.809 | 0.897 | 0.782 |
 | low25_synth | 0.861 | 0.814 | 0.876 | 0.749 |
+| mixer_smoke | 0.184 | 0.079 | - | - |
+| mixer_smoke_k | 0.184 | 0.079 | - | - |
+| mixercseg | 0.841 | 0.791 | 0.864 | 0.632 |
 | pre_all | 0.846 | 0.792 | 0.884 | 0.782 |
 | pre_bilateral | 0.862 | 0.812 | 0.893 | 0.784 |
 | pre_clahe | 0.856 | 0.807 | 0.884 | 0.735 |
@@ -82,6 +85,7 @@
 | classical_blackhat_pre_median | cfd | 0.685 | 0.603 | 0.657 |
 | ctrl_noaug | cfd | 0.677 | 0.719 | 0.661 |
 | low10 | cfd | 0.654 | 0.663 | 0.629 |
+| mixercseg | cfd | 0.632 | 0.646 | 0.618 |
 | classical_blackhat_pre_bilateral | cfd | 0.629 | 0.613 | 0.628 |
 | classical_blackhat_pre_flatten_closing | cfd | 0.628 | 0.592 | 0.635 |
 | classical_blackhat_pre_flatten | cfd | 0.624 | 0.593 | 0.633 |
@@ -118,6 +122,7 @@
 | low10 | crack500 | 0.800 | 0.801 | 0.771 |
 | pre_flatten | crack500 | 0.796 | 0.797 | 0.770 |
 | pre_all | crack500 | 0.792 | 0.793 | 0.767 |
+| mixercseg | crack500 | 0.791 | 0.792 | 0.765 |
 | gp_s1 | crack500 | 0.665 | 0.665 | 0.687 |
 | gp_s0 | crack500 | 0.653 | 0.655 | 0.677 |
 | gp_s2 | crack500 | 0.632 | 0.558 | 0.621 |
@@ -158,6 +163,7 @@
 | low25_synth | deepcrack | 0.876 | 0.889 | 0.818 |
 | low10 | deepcrack | 0.872 | 0.885 | 0.799 |
 | c_synthv2_s1 | deepcrack | 0.866 | 0.894 | 0.814 |
+| mixercseg | deepcrack | 0.864 | 0.866 | 0.800 |
 | pre_flatten | deepcrack | 0.850 | 0.850 | 0.793 |
 | low10_synthpre | deepcrack | 0.830 | 0.864 | 0.770 |
 | c_synth_noaug | deepcrack | 0.810 | 0.870 | 0.771 |
@@ -179,7 +185,7 @@
 | gp_s2 | deepcrack | 0.584 | 0.639 | 0.627 |
 
 ## Compute
-- Colab: Current balance: 154.96 compute units | Usage rate: 0.00/hr
+- Colab: Current balance: 115.74 compute units | Usage rate: 0.00/hr
 
 ## Notes
 - Colab reclaimed the first VM ~15 min after a test of mine disconnected its exec client; baseline restarted from scratch (~30 min T4 lost). Runner now keeps a client attached and mirrors last.pt every 10 min.
@@ -230,6 +236,9 @@
 - Dec 2 daytime: night-2 finished (12/12). Resume hit 3 launcher snags (Git-Bash path rewrite, colab not on PATH outside a login shell, mirrored-checkpoint upload failed for an unlogged reason -> c_synthv2_s0 retrained from scratch). No L4/G4 free -> all 3 v2 runs on a T4 (~2.4 min/epoch, CPU-bound rendering), ~9 CU total; balance 154.96 CU. Fixes: train_unet re-selects best.pt when resuming without one; runner now logs chunk-upload/reassembly failures.
 - Renderer v2 seeds: c_synthv2_s0 .817/.911/.796, s1 .818/.866/.823, s2 .808/.909/.818 (test F1 C500/DeepCrack/CFD).
 - 3-SEED VERDICT (final; results/tables/seed_repeats.md). F1 at the Crack500-val threshold: no synth effect (b .813/.894/.810, v1 .815/.897/.806, v2 .814/.896/.812). Threshold-free ODS on the UNSEEN datasets does move: DeepCrack b .895+-.007 vs v1 .904+-.002 / v2 .908+-.012; CFD b .812+-.007 vs v1 .821+-.019 / v2 .831+-.002. Reading: synthetic cracks improve how the model ranks crack pixels out of domain (+.01-.02 ODS), but the threshold tuned on Crack500 val doesn't transfer (synth runs are higher-precision/lower-recall on CFD), so the gain disappears at a fixed threshold. n=3 seeds -> report as a consistent trend, not a significant result. v2 (no local noise band) is at least as good as v1, and the most stable on CFD ODS.
+- Dec 3 night - MixerCSeg rerun on our split (benchmark item 9). Kernel: VMamba's selective-scan CUDA kernel would not build on Colab's 2026 image (pip build fails on py3.13; CUDA 13 removed cub::CTA_SYNC/cub::LaneId; torch headers need C++20). src/mixercseg_wrap.py now builds it in place with those 3 patches (exact equivalents). Check: 16-image smoke gives the same loss/val metrics as the pure-torch scan (0.54243 vs 0.54241, val ODS .1835 both) at ~80x the speed (14 s vs 1119 s).
+- 02:47: full 50-epoch run on L4, ~17 min/epoch (755 s train + val) -> ETA ~16:00 Dec 3, ~33 CU. Val ODS by epoch: .796 .805 .816 .828 (epochs 0-3).
+- Dec 3 13:04 - MixerCSeg 50-epoch run finished (VM stopped automatically, no VM assigned). Best val ODS .841 at epoch 14, then overfits (.820 by epoch 49). Test F1 (2 px, val thr .28): Crack500 .791 / DeepCrack .864 / CFD .632 vs U-Net (b) .813 / .894 / .810. Close to the paper's own Crack500 F1 (.776), so the reproduction is credible; under one protocol a tuned U-Net beats it and generalises much better. Details: results/tables/mixercseg_reported.md.
 
 ## What I need from you tonight
-- [ ] Nothing blocking. Night 2 is complete. Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column). Tonight (Dec 3 plan): tell Claude whether to attempt the MixerCSeg rerun on our split (stretch).
+- [ ] Nothing blocking. All training is done (night 3 MixerCSeg finished Dec 3 13:04). Dec 4: code freeze (final tables, figures, README). Optional before Dec 6: hand-tag stain/joint cases in results/cases/tags_<dataset>.csv (manual_tags column).

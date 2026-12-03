@@ -1,0 +1,56 @@
+{
+  "jobs": {
+    "mixer_smoke": {
+      "state": "done",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch mixercseg --loss mixer_bce_dice --aug none --crop 0 --pad 1 --bs 1 --epochs 1 --lr 5e-4 --wd 0.01 --sched poly --no-amp --limit 16 --workers 2 --predict-sets crack500/test",
+      "started": "2026-12-02 22:01:54",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-02 15:22:52",
+        "epoch": 0,
+        "epochs": 1,
+        "best": 0.18354547640540678
+      },
+      "finished": "2026-12-02 22:23:32"
+    },
+    "mixercseg": {
+      "state": "done",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch mixercseg --loss mixer_bce_dice --aug none --crop 0 --pad 1 --bs 1 --epochs 50 --lr 5e-4 --wd 0.01 --sched poly --no-amp --workers 4",
+      "started": "2026-12-02 22:23:38",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-03 06:03:10",
+        "epoch": 14,
+        "epochs": 50,
+        "best": 0.840633718798308
+      },
+      "finished": "2026-12-03 13:04:35"
+    },
+    "mixer_smoke_k": {
+      "state": "done",
+      "attempts": 0,
+      "cmd": "src.train_unet --arch mixercseg --loss mixer_bce_dice --aug none --crop 0 --pad 1 --bs 1 --epochs 1 --lr 5e-4 --wd 0.01 --sched poly --no-amp --limit 16 --workers 2 --predict-sets crack500/test",
+      "started": "2026-12-03 01:51:16",
+      "status": {
+        "state": "done",
+        "updated": "2026-12-02 18:51:47",
+        "epoch": 0,
+        "epochs": 1,
+        "best": 0.18354547640540678
+      },
+      "finished": "2026-12-03 01:52:02"
+    }
+  },
+  "order": [
+    "mixer_smoke_k",
+    "mixercseg"
+  ],
+  "vm_ready": true,
+  "updated": "2026-12-03 13:04:44",
+  "our_endpoints": [
+    "gpu-l4-s-ass1b0-ri0eh0oef3ak"
+  ],
+  "vm": "L4"
+}

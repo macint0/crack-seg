@@ -92,5 +92,7 @@ Binary masks use the threshold that maximises F1 on **val** (never test).
 Every method writes `results/<method>/<dataset>/<id>.png` (binary) and, where it has one, a score map in
 `results/probs/<method>/<dataset>/`. `src/evaluate.py` computes precision / recall / F1 with a **2-px
 matching tolerance**, strict mIoU, ODS, OIS and a tolerant confusion matrix, and rebuilds the results table
-from the per-run logs in `results/runs/`. MixerCSeg's reported numbers and why they are not directly
-comparable: [`results/tables/mixercseg_reported.md`](results/tables/mixercseg_reported.md).
+from the per-run logs in `results/runs/`. MixerCSeg (CVPR 2026) was retrained from its official code on our split and scored the same way
+(`mixercseg` in the table: Crack500 / DeepCrack / CFD F1 0.791 / 0.864 / 0.632, below U-Net (b));
+its reported numbers, why they are not directly comparable, and the retrain details:
+[`results/tables/mixercseg_reported.md`](results/tables/mixercseg_reported.md).
